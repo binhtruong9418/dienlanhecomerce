@@ -238,9 +238,13 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                 )}
                 <div className="flex justify-between items-center">
                   <span className="text-secondary-600">Giá tham khảo:</span>
-                  <span className="font-bold text-lg text-primary-600">
-                    {product.price.toLocaleString('vi-VN')}đ
-                  </span>
+                  {product.price > 0 ? (
+                    <span className="font-bold text-lg text-primary-600">
+                      {product.price.toLocaleString('vi-VN')}đ
+                    </span>
+                  ) : (
+                    <span className="italic text-secondary-500">Liên hệ để báo giá</span>
+                  )}
                 </div>
               </div>
 

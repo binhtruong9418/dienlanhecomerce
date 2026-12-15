@@ -66,12 +66,19 @@ export const getSitemapXml = async (req: Request, res: Response) => {
   }
 };
 
+const CLOUDINARY_UPLOAD = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i;
+
+export const toFaviconUrl = (url: string): string => {
+  const match = url.match(CLOUDINARY_UPLOAD);
+  return match ? `${match[1]}c_pad,w_96,h_96,b_white,f_png/${match[2]}` : url;
+};
+
 export const getFavicon = async (_req: Request, res: Response) => {
   try {
     const info = await CompanyInfo.findOne().select('faviconUrl logoUrl').lean();
     const iconUrl = [info?.faviconUrl, info?.logoUrl].find((url) => !!url && /^https?:\/\//i.test(url));
     if (!iconUrl) return res.status(404).type('text/plain').send('Not found');
-    res.set('Cache-Control', 'public, max-age=86400').redirect(302, iconUrl);
+    res.set('Cache-Control', 'public, max-age=86400').redirect(302, toFaviconUrl(iconUrl));
   } catch (error) {
     console.error('Get favicon error:', error);
     res.status(503).set('Cache-Control', 'no-store').type('text/plain').send('Favicon unavailable');
