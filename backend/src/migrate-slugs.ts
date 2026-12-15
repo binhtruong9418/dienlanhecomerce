@@ -19,7 +19,7 @@ const includeCustom = process.argv.includes('--all');
 
 const migrateModel = async (label: string, model: Model<any>) => {
   const docs = await model
-    .find({}, { name: 1, slug: 1 })
+    .find({ status: { $ne: 'deleted' } }, { name: 1, slug: 1 })
     .sort({ createdAt: 1 })
     .lean<SluggedDoc[]>();
   const reserved = new Set<string>();
