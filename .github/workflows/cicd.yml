@@ -3,6 +3,7 @@ name: CI/CD
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   # ── Deploy: phukienquathoinuoc.com (first) ───────────────────────────────
@@ -15,14 +16,24 @@ jobs:
           printf 'BACKEND_CONTAINER_NAME=phukien_backend\nFRONTEND_CONTAINER_NAME=phukien_frontend\nINTERNAL_NETWORK_NAME=phukien_internal\n' > /root/dienlanhecomerce/.env
 
       - name: Write backend env
-        run: printf '%s' "$BACKEND_ENV" > /root/dienlanhecomerce/backend/.env.production
+        run: |
+          umask 077
+          : "${BACKEND_ENV:?site env secret is empty}"
+          ENV_FILE=/root/dienlanhecomerce/backend/.env.production
+          printf '%s\n' "$BACKEND_ENV" > "$ENV_FILE"
+          if [ -n "$GA4_MEASUREMENT_ID" ]; then
+            printf 'GA4_MEASUREMENT_ID=%s\n' "$GA4_MEASUREMENT_ID" >> "$ENV_FILE"
+          fi
+          if [ -n "$GA4_JSON" ]; then
+            GA4_JSON_LINE=$(printf '%s' "$GA4_JSON" | jq -c .)
+            printf "GA4_SERVICE_ACCOUNT_JSON='%s'\n" "$GA4_JSON_LINE" >> "$ENV_FILE"
+          fi
+          chmod 600 "$ENV_FILE"
+          rm -f /root/dienlanhecomerce/backend/google-service-account.json
         env:
           BACKEND_ENV: ${{ secrets.PHUKIEN_ENV }}
-
-      - name: Write GA4 service account
-        run: printf '%s' "$GA4_JSON" > /root/dienlanhecomerce/backend/google-service-account.json
-        env:
           GA4_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+          GA4_MEASUREMENT_ID: ${{ vars.PHUKIEN_GA4_MEASUREMENT_ID }}
 
       - name: Pull, build & restart
         run: |
@@ -45,14 +56,24 @@ jobs:
           printf 'BACKEND_CONTAINER_NAME=binhminh_backend\nFRONTEND_CONTAINER_NAME=binhminh_frontend\nINTERNAL_NETWORK_NAME=binhminh_internal\n' > /root/binhminhsmartwatch/.env
 
       - name: Write backend env
-        run: printf '%s' "$BACKEND_ENV" > /root/binhminhsmartwatch/backend/.env.production
+        run: |
+          umask 077
+          : "${BACKEND_ENV:?site env secret is empty}"
+          ENV_FILE=/root/binhminhsmartwatch/backend/.env.production
+          printf '%s\n' "$BACKEND_ENV" > "$ENV_FILE"
+          if [ -n "$GA4_MEASUREMENT_ID" ]; then
+            printf 'GA4_MEASUREMENT_ID=%s\n' "$GA4_MEASUREMENT_ID" >> "$ENV_FILE"
+          fi
+          if [ -n "$GA4_JSON" ]; then
+            GA4_JSON_LINE=$(printf '%s' "$GA4_JSON" | jq -c .)
+            printf "GA4_SERVICE_ACCOUNT_JSON='%s'\n" "$GA4_JSON_LINE" >> "$ENV_FILE"
+          fi
+          chmod 600 "$ENV_FILE"
+          rm -f /root/binhminhsmartwatch/backend/google-service-account.json
         env:
           BACKEND_ENV: ${{ secrets.BINHMINH_ENV }}
-
-      - name: Write GA4 service account
-        run: printf '%s' "$GA4_JSON" > /root/binhminhsmartwatch/backend/google-service-account.json
-        env:
           GA4_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+          GA4_MEASUREMENT_ID: ${{ vars.BINHMINH_GA4_MEASUREMENT_ID }}
 
       - name: Pull, build & restart
         run: |
