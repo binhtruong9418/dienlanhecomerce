@@ -27,8 +27,17 @@ export const getSafeImageUrl = (url?: string, fallback?: string): string => {
   }
 };
 
+const CLOUDINARY_UPLOAD_PATTERN = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/;
+const TRANSFORMATION_SEGMENT_PATTERN = /^[a-z]{1,3}_[^/]*\//;
+
+export const optimizeImageUrl = (url: string | undefined, width: number): string | undefined => {
+  const match = url?.match(CLOUDINARY_UPLOAD_PATTERN);
+  if (!match || TRANSFORMATION_SEGMENT_PATTERN.test(match[2])) return url;
+  return `${match[1]}f_auto,q_auto,w_${width},c_limit/${match[2]}`;
+};
+
 export const handleImageError = (event: React.SyntheticEvent<HTMLImageElement, Event>, fallback?: string) => {
   const img = event.currentTarget;
   img.onerror = null; // Ngăn loop vô hạn TRƯỚC khi đổi src
   img.src = fallback || FALLBACK_IMAGES.product;
-};
+};

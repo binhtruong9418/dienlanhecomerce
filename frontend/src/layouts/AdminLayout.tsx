@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, FolderTree, Settings, MessageSquare, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Package, FolderTree, Settings, MessageSquare, LogOut, Menu, X, Loader } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import adminApi from '../api/adminApi';
 import { Toaster } from 'react-hot-toast';
@@ -197,7 +197,15 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-16">
+              <Loader className="w-8 h-8 animate-spin text-primary-600" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   );

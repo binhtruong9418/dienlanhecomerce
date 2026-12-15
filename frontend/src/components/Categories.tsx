@@ -1,7 +1,7 @@
 // components/Categories.tsx
 import { Link } from 'react-router-dom';
 import { useCategories } from '../hooks/useCategories';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 export function Categories() {
   const { categories, loading, error } = useCategories();
@@ -57,7 +57,9 @@ export function Categories() {
                 {/* Image */}
                 <div className="relative h-64 overflow-hidden bg-secondary-100">
                   <img
-                    src={getSafeImageUrl(category.image, FALLBACK_IMAGES.category)}
+                    src={getSafeImageUrl(optimizeImageUrl(category.image, 600), FALLBACK_IMAGES.category)}
+                    loading="lazy"
+                    decoding="async"
                     alt={category.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     onError={(e) => handleImageError(e, FALLBACK_IMAGES.category)}

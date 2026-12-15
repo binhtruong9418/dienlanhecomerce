@@ -5,7 +5,7 @@ import { ArrowLeft, Phone, Mail, CheckCircle, Zap, Maximize2, Award, Shield, Tru
 import { useProduct, useRelatedProducts } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
 import { usePageSeo, toMetaDescription } from '../hooks/use-page-seo';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface ProductDetailPageProps {
   productId?: string;
@@ -129,7 +129,8 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
             {/* Main Image */}
             <div className="aspect-square w-full bg-white">
               <img
-                src={getSafeImageUrl(product.images?.[selectedImage])}
+                src={getSafeImageUrl(optimizeImageUrl(product.images?.[selectedImage], 1000))}
+                {...{ fetchpriority: 'high' }}
                 alt={product.name}
                 className="w-full h-full object-cover"
                 onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}
@@ -152,7 +153,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                     
                     <div className="aspect-square">
                       <img
-                        src={getSafeImageUrl(image)}
+                        src={getSafeImageUrl(optimizeImageUrl(image, 200))}
+                        loading="lazy"
+                        decoding="async"
                         alt={`${product.name} ${index + 1}`}
                         className="w-full aspect-square object-cover"
                         onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}
@@ -359,7 +362,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                 >
                   <div className="aspect-square bg-secondary-100 overflow-hidden">
                     <img
-                      src={getSafeImageUrl(relatedProduct.images?.[0])}
+                      src={getSafeImageUrl(optimizeImageUrl(relatedProduct.images?.[0], 600))}
+                      loading="lazy"
+                      decoding="async"
                       alt={relatedProduct.name}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                       onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}

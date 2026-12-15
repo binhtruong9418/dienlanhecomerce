@@ -154,6 +154,9 @@ export function ProductListPage({ categorySlug }: ProductListPageProps) {
                   ? `Kết quả tìm kiếm cho "${searchKeyword}"`
                   : (activeCategory ? activeCategory.name : 'Tất cả sản phẩm')}
               </h1>
+              {!searchKeyword && activeCategory?.description && (
+                <p className="text-secondary-700 mb-2 max-w-3xl whitespace-pre-line">{activeCategory.description}</p>
+              )}
               <p className="text-secondary-600 text-sm">Tìm thấy {total} sản phẩm</p>
             </div>
 
@@ -245,11 +248,12 @@ export function ProductListPage({ categorySlug }: ProductListPageProps) {
                     ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
                     : 'grid-cols-1'
                 } gap-6`}>
-                  {products.map(product => (
+                  {products.map((product, index) => (
                     <ProductListCard
                       key={product._id}
                       product={product}
                       viewMode={viewMode}
+                      priority={index < 4}
                     />
                   ))}
                 </div>

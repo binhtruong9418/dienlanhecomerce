@@ -7,7 +7,7 @@ Status: in progress · Branch: `dev` · Created: 2026-12-16 · Follows: [batch 1
 |---|---|---|---|
 | 5 | [Vietnamese slugs + old-slug redirects + migration](phase-05-vietnamese-slugs.md) | 13, 14 | done |
 | 6 | [Server-rendered head (meta, OG, JSON-LD, per-site GA4, real 404/301)](phase-06-server-rendered-head.md) | 5, 6, 12 | done |
-| 7 | [Frontend performance + category intro](phase-07-frontend-performance.md) | 9, 10, 15 | todo |
+| 7 | [Frontend performance + category intro](phase-07-frontend-performance.md) | 9, 10, 15 | done |
 | 8 | Local verification (Playwright + nginx container) | all | todo |
 
 Each phase: implement → code review → commit to `dev` → push `dev`.

@@ -2,7 +2,7 @@ import { Menu, Phone, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useSettings } from '../hooks/useSettings';
-import { getSafeImageUrl } from '../utils/imageUtils';
+import { getSafeImageUrl, optimizeImageUrl } from '../utils/imageUtils';
 import { HeaderSearchBox } from './header-search-box';
 
 export function Header() {
@@ -46,7 +46,7 @@ export function Header() {
           <Link to="/" onClick={handleHomeClick} className="flex items-center gap-2">
             <div className="bg-white shadow-sm text-white p-2 rounded-lg">
               <img
-                src={getSafeImageUrl(companyInfo?.logoUrl || '', 'https://res.cloudinary.com/dhiczfj7e/image/upload/v1774328232/LOGO-QHN_h3xglw.png')}
+                src={getSafeImageUrl(optimizeImageUrl(companyInfo?.logoUrl, 96), 'https://res.cloudinary.com/dhiczfj7e/image/upload/v1774328232/LOGO-QHN_h3xglw.png')}
                 alt={companyInfo?.companyName || 'Logo'}
                 className="w-6 h-6 object-contain"
               />

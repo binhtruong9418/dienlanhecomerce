@@ -2,14 +2,15 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Product } from '../types/product';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface ProductListCardProps {
   product: Product;
   viewMode?: 'grid' | 'list'; // prop kept for API compatibility, layout handled by parent grid
+  priority?: boolean;
 }
 
-export function ProductListCard({ product, viewMode: _viewMode }: ProductListCardProps) {
+export function ProductListCard({ product, viewMode: _viewMode, priority = false }: ProductListCardProps) {
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const discountPct = hasDiscount
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
@@ -23,7 +24,10 @@ export function ProductListCard({ product, viewMode: _viewMode }: ProductListCar
       {/* Image — aspect-[4/3] + object-contain hiển thị toàn bộ sản phẩm, không bị crop */}
       <div className="relative aspect-[4/3] bg-secondary-50 overflow-hidden">
         <img
-          src={getSafeImageUrl(product.images?.[0])}
+          src={getSafeImageUrl(optimizeImageUrl(product.images?.[0], 600))}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          {...(priority ? { fetchpriority: 'high' } : {})}
           alt={product.name}
           className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
           onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}

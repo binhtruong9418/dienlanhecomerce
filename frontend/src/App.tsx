@@ -1,3 +1,5 @@
+import { lazy, Suspense, type ComponentType } from 'react';
+import { Loader } from 'lucide-react';
 import { BrowserRouter, Routes, Route, useParams, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { MainLayout } from './layouts/MainLayout';
@@ -11,16 +13,39 @@ import { PolicyPage } from './pages/PolicyPage';
 import { QuotePage } from './pages/QuotePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-// Admin Pages and Layout
-import { AdminLayout } from './layouts/AdminLayout';
-import { DashboardAdmin } from './pages/admin/DashboardAdmin';
-import { ProductsAdmin } from './pages/admin/ProductsAdmin';
-import { ProductFormPage } from './pages/admin/ProductFormPage';
-import { CategoriesAdmin } from './pages/admin/CategoriesAdmin';
-import { CategoryFormPage } from './pages/admin/CategoryFormPage';
-import { RequestsAdmin } from './pages/admin/RequestsAdmin';
-import { RequestDetailPage } from './pages/admin/RequestDetailPage';
-import { SettingsAdmin } from './pages/admin/SettingsAdmin';
+const CHUNK_RELOAD_KEY = 'chunk-reload-attempted';
+
+const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(async () => {
+    try {
+      const module = await load();
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      return { default: module[name] };
+    } catch (error) {
+      if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+        window.location.reload();
+        return new Promise<never>(() => {});
+      }
+      throw error;
+    }
+  });
+
+const AdminLayout = lazyNamed(() => import('./layouts/AdminLayout'), 'AdminLayout');
+const DashboardAdmin = lazyNamed(() => import('./pages/admin/DashboardAdmin'), 'DashboardAdmin');
+const ProductsAdmin = lazyNamed(() => import('./pages/admin/ProductsAdmin'), 'ProductsAdmin');
+const ProductFormPage = lazyNamed(() => import('./pages/admin/ProductFormPage'), 'ProductFormPage');
+const CategoriesAdmin = lazyNamed(() => import('./pages/admin/CategoriesAdmin'), 'CategoriesAdmin');
+const CategoryFormPage = lazyNamed(() => import('./pages/admin/CategoryFormPage'), 'CategoryFormPage');
+const RequestsAdmin = lazyNamed(() => import('./pages/admin/RequestsAdmin'), 'RequestsAdmin');
+const RequestDetailPage = lazyNamed(() => import('./pages/admin/RequestDetailPage'), 'RequestDetailPage');
+const SettingsAdmin = lazyNamed(() => import('./pages/admin/SettingsAdmin'), 'SettingsAdmin');
+
+const AdminFallback = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <Loader className="w-8 h-8 animate-spin text-primary-600" />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -60,7 +85,14 @@ export default function App() {
               </Route>
 
               {/* Admin Routes with React Query and React Router Outlet Component */}
-              <Route path="/admin" element={<AdminLayout />}>
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={<AdminFallback />}>
+                    <AdminLayout />
+                  </Suspense>
+                }
+              >
                 <Route index element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="dashboard" element={<DashboardAdmin />} />
                 <Route path="products" element={<ProductsAdmin />} />

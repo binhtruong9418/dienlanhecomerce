@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useFeaturedProducts } from '../hooks/useProducts';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 export function FeaturedProducts() {
   const { products, loading } = useFeaturedProducts(6);
@@ -51,7 +51,9 @@ export function FeaturedProducts() {
               {/* Image — aspect-[4/3] + object-contain để hiện toàn bộ ảnh sản phẩm */}
               <div className="relative aspect-[4/3] bg-secondary-50 overflow-hidden">
                 <img
-                  src={getSafeImageUrl(product.images?.[0])}
+                  src={getSafeImageUrl(optimizeImageUrl(product.images?.[0], 600))}
+                  loading="lazy"
+                  decoding="async"
                   alt={product.name}
                   className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}
