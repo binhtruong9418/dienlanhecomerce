@@ -77,7 +77,7 @@ function BannerUpload({ url, uploading, label, hint, onClear, onPick }: BannerUp
       <div className="space-y-2">
         <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-secondary-200 bg-secondary-100 shadow-sm group">
           <img src={url} alt={label} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/45 transition-all flex items-center justify-center gap-2.5 opacity-0 group-hover:opacity-100">
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/45 transition-all hidden [@media(hover:hover)]:flex items-center justify-center gap-2.5 opacity-0 group-hover:opacity-100">
             <Button type="button" size="sm" variant="secondary" onClick={onPick} disabled={uploading}
               className="h-8 px-3 text-xs gap-1.5 shadow-md">
               <Pencil className="w-3.5 h-3.5" />{uploading ? 'Đang tải...' : 'Thay ảnh'}
@@ -89,7 +89,7 @@ function BannerUpload({ url, uploading, label, hint, onClear, onPick }: BannerUp
           </div>
         </div>
         {/* Mobile fallback (hover unreliable on touch) */}
-        <div className="flex items-center gap-3 sm:hidden">
+        <div className="flex items-center gap-3 [@media(hover:hover)]:hidden">
           <Button type="button" variant="ghost" size="sm" onClick={onPick} disabled={uploading}
             className="h-7 px-2 text-xs text-primary-600 gap-1">
             <Pencil className="w-3 h-3" />{uploading ? 'Đang tải...' : 'Thay ảnh'}

@@ -57,11 +57,12 @@
     "recharts": "^2.15.2",
     "sonner": "^2.0.3",
     "tailwind-merge": "*",
-    "tailwindcss": "*",
+    "tailwindcss": "^4.2.1",
     "tinymce": "^8.3.2",
     "vaul": "^1.1.2"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
     "@types/node": "^20.10.0",
     "@types/qrcode.react": "^1.0.5",
     "@types/react": "^19.2.14",
