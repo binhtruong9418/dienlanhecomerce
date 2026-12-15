@@ -42,8 +42,10 @@ jobs:
           docker compose build --no-cache
           docker compose up -d
 
-      - name: Clean old Docker images
-        run: docker image prune -af
+      - name: Clean old Docker images and build cache
+        run: |
+          docker image prune -af
+          docker builder prune -af
 
   # ── Deploy: binhminhsmartwatch.com (after phukien finishes) ──────────────
   deploy-binhminh:
@@ -82,5 +84,7 @@ jobs:
           docker compose build --no-cache
           docker compose up -d
 
-      - name: Clean old Docker images
-        run: docker image prune -af
+      - name: Clean old Docker images and build cache
+        run: |
+          docker image prune -af
+          docker builder prune -af
