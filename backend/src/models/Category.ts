@@ -3,6 +3,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 export interface ICategory extends Document {
   name: string;
   slug: string;
+  oldSlugs: string[];
   description: string;
   image: string;
   order: number;
@@ -25,6 +26,11 @@ const categorySchema = new Schema<ICategory>(
       unique: true,
       lowercase: true,
       trim: true,
+    },
+    oldSlugs: {
+      type: [String],
+      default: [],
+      index: true,
     },
     description: {
       type: String,

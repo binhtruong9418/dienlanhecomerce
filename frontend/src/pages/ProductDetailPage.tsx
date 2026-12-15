@@ -1,6 +1,6 @@
 // ProductDetailPage.tsx
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Phone, Mail, CheckCircle, Zap, Maximize2, Award, Shield, Truck, HeadphonesIcon, Loader } from 'lucide-react';
 import { useProduct, useRelatedProducts } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
@@ -50,6 +50,10 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
     canonicalPath: product ? `/product/${product.slug}` : undefined,
     enabled: notFound || !!product,
   });
+
+  if (product && productId && product.slug !== productId) {
+    return <Navigate to={`/product/${product.slug}`} replace />;
+  }
 
   if (loading) {
     return (

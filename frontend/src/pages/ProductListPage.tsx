@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigationType, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { FilterSidebar } from '../components/FilterSidebar';
 import { ProductListCard } from '../components/ProductListCard';
 import { Filter, Grid, List, ArrowLeft, Loader } from 'lucide-react';
@@ -24,13 +24,22 @@ export function ProductListPage({ categorySlug }: ProductListPageProps) {
   const searchKeyword = searchParams.get('q') || undefined;
   const currentPage = parsePageParam(searchParams.get('page'));
   const navigationType = useNavigationType();
+  const navigate = useNavigate();
 
   const { categories, loading: categoriesLoading, error: categoriesError } = useCategories();
 
-  // Find category name from slug for display
-  const activeCategory = categorySlug ? categories.find(c => c.slug === categorySlug) : null;
+  const activeCategory = categorySlug
+    ? categories.find(c => c.slug === categorySlug || c.oldSlugs?.includes(categorySlug))
+    : null;
+  const canonicalCategorySlug = activeCategory && activeCategory.slug !== categorySlug ? activeCategory.slug : null;
   const unknownCategory = !!categorySlug && !categoriesLoading && !categoriesError && !activeCategory;
   const listTitle = activeCategory?.name || 'Tất cả sản phẩm';
+
+  useEffect(() => {
+    if (canonicalCategorySlug) {
+      navigate({ pathname: `/products/${canonicalCategorySlug}`, search: searchParams.toString() }, { replace: true });
+    }
+  }, [canonicalCategorySlug, navigate, searchParams]);
 
   usePageSeo({
     title: searchKeyword

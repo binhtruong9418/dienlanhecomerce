@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import productApi from '../api/productApi';
 import { Product, ProductFilters, ProductsResponse } from '../types/product';
 
@@ -37,11 +37,14 @@ export const useProducts = (initialFilters?: ProductFilters, page: number = 1) =
 };
 
 export const useProduct = (idOrSlug: string) => {
+  const queryClient = useQueryClient();
   const { data: product, isLoading: loading, error } = useQuery({
     queryKey: ['product', idOrSlug],
     queryFn: async () => {
-      const isObjectId = /^[0-9a-fA-F]{24}$/.test(idOrSlug);
-      return isObjectId ? productApi.getProductById(idOrSlug) : productApi.getProductBySlug(idOrSlug);
+      if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) return productApi.getProductById(idOrSlug);
+      const result = await productApi.getProductBySlug(idOrSlug);
+      if (result?.slug && result.slug !== idOrSlug) queryClient.setQueryData(['product', result.slug], result);
+      return result;
     },
     enabled: !!idOrSlug,
     staleTime: 5 * 60 * 1000,

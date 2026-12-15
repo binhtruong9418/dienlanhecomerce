@@ -9,7 +9,9 @@
         "build": "tsc",
         "seed": "ts-node src/seed.ts",
         "seed:dongho": "ts-node src/seed-dongho.ts",
-        "seed:dongho:run": "node ./dist/seed-dongho.js"
+        "seed:dongho:run": "node ./dist/seed-dongho.js",
+        "migrate:slugs": "ts-node src/migrate-slugs.ts",
+        "migrate:slugs:run": "node ./dist/migrate-slugs.js"
     },
     "dependencies": {
         "bcryptjs": "^2.4.3",

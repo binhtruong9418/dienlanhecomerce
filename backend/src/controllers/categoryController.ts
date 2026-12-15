@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import Category from '../models/Category';
-import slugify from 'slugify';
+import { buildUniqueSlug } from '../utils/vietnamese-slug';
 
 // @desc    Get all categories
 // @route   GET /api/categories
@@ -45,7 +45,8 @@ export const getCategories = async (req: Request, res: Response) => {
 // @access  Public
 export const getCategoryBySlug = async (req: Request, res: Response) => {
   try {
-    const category = await Category.findOne({ slug: req.params.slug, status: 'active' });
+    const slug = req.params.slug;
+    const category = await Category.findOne({ $or: [{ slug }, { oldSlugs: slug }], status: 'active' });
 
     if (!category) {
       return res.status(404).json({
@@ -72,13 +73,8 @@ export const createCategory = async (req: Request, res: Response) => {
   try {
     const categoryData = req.body;
 
-    // Generate slug if not provided
-    if (!categoryData.slug) {
-      categoryData.slug = slugify(categoryData.name, {
-        lower: true,
-        strict: true,
-      });
-    }
+    categoryData.slug = await buildUniqueSlug(Category, categoryData.slug || categoryData.name || '');
+    delete categoryData.oldSlugs;
 
     const category = await Category.create(categoryData);
 
@@ -106,9 +102,10 @@ export const updateCategory = async (req: Request, res: Response) => {
       });
     }
 
+    const { slug: _ignoredSlug, oldSlugs: _ignoredOldSlugs, ...updateData } = req.body;
     const updatedCategory = await Category.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       { new: true, runValidators: true }
     );
 
