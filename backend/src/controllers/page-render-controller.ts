@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import Product from '../models/Product';
 import Category from '../models/Category';
 import CompanyInfo from '../models/CompanyInfo';
-import { getSiteOrigin } from './seo-controller';
+import { getSiteOrigin, toFaviconUrl } from './seo-controller';
 
 const TEMPLATE_TIMEOUT_MS = 2000;
 const RENDER_TIMEOUT_MS = 3000;
@@ -330,7 +330,8 @@ const buildHeadTags = (head: PageHead, context: RenderContext): string => {
     ? `${origin}${head.canonicalPath}${page > 1 && head.canonicalPath.startsWith('/products') ? `?page=${page}` : ''}`
     : null;
   const image = toAbsoluteUrl(origin, head.image) || toAbsoluteUrl(origin, site.bannerImageUrl) || toAbsoluteUrl(origin, site.logoUrl);
-  const favicon = toAbsoluteUrl(origin, site.faviconUrl) || toAbsoluteUrl(origin, site.logoUrl);
+  const faviconSource = toAbsoluteUrl(origin, site.faviconUrl) || toAbsoluteUrl(origin, site.logoUrl);
+  const favicon = faviconSource && toFaviconUrl(faviconSource);
   const measurementId = (process.env.GA4_MEASUREMENT_ID || '').trim();
 
   const tags = [
