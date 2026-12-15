@@ -73,15 +73,15 @@ const productSchema = new Schema<IProduct>(
     },
     power: {
       type: String,
-      required: [true, 'Công suất là bắt buộc'],
+      default: '',
     },
     capacity: {
       type: String,
-      required: [true, 'Năng lực làm lạnh là bắt buộc'],
+      default: '',
     },
     area: {
       type: String,
-      required: [true, 'Diện tích sử dụng là bắt buộc'],
+      default: '',
     },
     price: {
       type: Number,

@@ -204,8 +204,8 @@ export function ProductFormPage() {
               <input type="text" value={form.productModel || ''} onChange={e => setForm(p => ({ ...p, productModel: e.target.value }))} className="w-full px-4 py-3 border-2 border-secondary-200 rounded-lg focus:border-primary-600 focus:outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-semibold mb-2">Công suất *</label>
-              <input type="text" required value={form.power || ''} onChange={e => setForm(p => ({ ...p, power: e.target.value }))} className="w-full px-4 py-3 border-2 border-secondary-200 rounded-lg focus:border-primary-600 focus:outline-none" />
+              <label className="block text-sm font-semibold mb-2">Công suất</label>
+              <input type="text" value={form.power || ''} onChange={e => setForm(p => ({ ...p, power: e.target.value }))} className="w-full px-4 py-3 border-2 border-secondary-200 rounded-lg focus:border-primary-600 focus:outline-none" />
             </div>
           </div>
 

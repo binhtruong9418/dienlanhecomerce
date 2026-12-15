@@ -7,6 +7,11 @@ import { useSettings } from '../hooks/useSettings';
 import { usePageSeo, toMetaDescription } from '../hooks/use-page-seo';
 import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
+const hasSpec = (value?: string) => {
+  const v = value?.trim();
+  return !!v && v !== '0';
+};
+
 interface ProductDetailPageProps {
   productId?: string;
 }
@@ -94,9 +99,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
   const vis = {
     brand:    product.fieldVisibility?.brand    ?? true,
     model:    product.fieldVisibility?.model    ?? true,
-    power:    product.fieldVisibility?.power    ?? true,
-    capacity: product.fieldVisibility?.capacity ?? true,
-    area:     product.fieldVisibility?.area     ?? true,
+    power:    (product.fieldVisibility?.power    ?? true) && hasSpec(product.power),
+    capacity: (product.fieldVisibility?.capacity ?? true) && hasSpec(product.capacity),
+    area:     (product.fieldVisibility?.area     ?? true) && hasSpec(product.area),
   };
 
   return (
@@ -213,7 +218,7 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                     <span className="font-bold text-lg">{product.power}</span>
                   </div>
                 )}
-                {vis.capacity && product.capacity && (
+                {vis.capacity && (
                   <div className="flex justify-between items-center">
                     <span className="text-secondary-600 flex items-center gap-2">
                       <Zap className="w-5 h-5 text-primary-600" />
@@ -373,8 +378,8 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                   <div className="p-4">
                     <h4 className="font-semibold text-secondary-900 mb-2 line-clamp-2 min-h-[3rem]">{relatedProduct.name}</h4>
                     <div className="text-sm text-secondary-600 space-y-1">
-                      {(relatedProduct.fieldVisibility?.power    ?? true) && <p>Công suất: <span className="font-semibold">{relatedProduct.power}</span></p>}
-                      {(relatedProduct.fieldVisibility?.capacity ?? true) && relatedProduct.capacity && <p>Năng lực: <span className="font-semibold">{relatedProduct.capacity}</span></p>}
+                      {(relatedProduct.fieldVisibility?.power    ?? true) && hasSpec(relatedProduct.power) && <p>Công suất: <span className="font-semibold">{relatedProduct.power}</span></p>}
+                      {(relatedProduct.fieldVisibility?.capacity ?? true) && hasSpec(relatedProduct.capacity) && <p>Năng lực: <span className="font-semibold">{relatedProduct.capacity}</span></p>}
                     </div>
                   </div>
                 </Link>
