@@ -84,6 +84,7 @@ services:
   certbot:
     image: certbot/certbot
     container_name: proxy_certbot
+    restart: always          # thiếu dòng này → reboot xong certbot không chạy, cert không được gia hạn
     volumes:
       - certbot_certs:/etc/letsencrypt
       - certbot_www:/var/www/certbot
@@ -240,6 +241,15 @@ docker exec proxy_nginx nginx -s reload
 
 # 7. Start certbot auto-renew
 docker compose up -d certbot
+
+# 7b. Cron reload nginx hằng ngày — nginx chỉ đọc cert lúc khởi động/reload,
+#     thiếu bước này thì certbot gia hạn xong nginx vẫn phục vụ cert cũ đã hết hạn.
+cat > /etc/cron.d/nginx-reload <<'EOF'
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 20 * * * root docker exec proxy_nginx nginx -t >/dev/null 2>&1 && docker exec proxy_nginx nginx -s reload && echo "$(date -Is) reloaded" >> /var/log/nginx-reload.log 2>&1
+EOF
+chmod 644 /etc/cron.d/nginx-reload
 
 # 8. Clone và deploy từng project
 git clone <repo> /root/<project-name>
