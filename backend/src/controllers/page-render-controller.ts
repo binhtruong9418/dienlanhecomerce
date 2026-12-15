@@ -330,7 +330,7 @@ const buildHeadTags = (head: PageHead, context: RenderContext): string => {
     ? `${origin}${head.canonicalPath}${page > 1 && head.canonicalPath.startsWith('/products') ? `?page=${page}` : ''}`
     : null;
   const image = toAbsoluteUrl(origin, head.image) || toAbsoluteUrl(origin, site.bannerImageUrl) || toAbsoluteUrl(origin, site.logoUrl);
-  const favicon = toAbsoluteUrl(origin, site.faviconUrl);
+  const favicon = toAbsoluteUrl(origin, site.faviconUrl) || toAbsoluteUrl(origin, site.logoUrl);
   const measurementId = (process.env.GA4_MEASUREMENT_ID || '').trim();
 
   const tags = [

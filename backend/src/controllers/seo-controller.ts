@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Product from '../models/Product';
 import Category from '../models/Category';
+import CompanyInfo from '../models/CompanyInfo';
 
 const HOST_PATTERN = /^[a-z0-9.-]+(:\d+)?$/i;
 
@@ -62,5 +63,17 @@ export const getSitemapXml = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Generate sitemap error:', error);
     res.status(500).type('text/plain').send('Sitemap unavailable');
+  }
+};
+
+export const getFavicon = async (_req: Request, res: Response) => {
+  try {
+    const info = await CompanyInfo.findOne().select('faviconUrl logoUrl').lean();
+    const iconUrl = [info?.faviconUrl, info?.logoUrl].find((url) => !!url && /^https?:\/\//i.test(url));
+    if (!iconUrl) return res.status(404).type('text/plain').send('Not found');
+    res.set('Cache-Control', 'public, max-age=86400').redirect(302, iconUrl);
+  } catch (error) {
+    console.error('Get favicon error:', error);
+    res.status(503).set('Cache-Control', 'no-store').type('text/plain').send('Favicon unavailable');
   }
 };
