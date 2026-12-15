@@ -1,37 +1,32 @@
 import { Menu, Phone, X } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { useSettings } from '../hooks/useSettings';
 import { getSafeImageUrl } from '../utils/imageUtils';
 import { HeaderSearchBox } from './header-search-box';
 
-interface HeaderProps {
-  onNavigate?: (page: 'home' | 'products' | 'product-detail' | 'quote-request') => void;
-}
-
-export function Header({ onNavigate }: HeaderProps) {
+export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { companyInfo } = useSettings();
-  const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/';
 
-  const handleHomeClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    onNavigate?.('home');
-    setMobileMenuOpen(false);
-  };
+  const closeMenu = () => setMobileMenuOpen(false);
 
-  const handleProductsClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    onNavigate?.('products');
-    setMobileMenuOpen(false);
+  const isModifiedClick = (e: React.MouseEvent) =>
+    e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+
+  const handleHomeClick = (e: React.MouseEvent) => {
+    if (isModifiedClick(e)) return;
+    closeMenu();
+    window.scrollTo(0, 0);
   };
 
   const handleQuoteClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
+    if (isModifiedClick(e)) return;
+    closeMenu();
     if (isHomePage) {
+      e.preventDefault();
       // Scroll to #quote with exact offset for sticky header
       const el = document.getElementById('quote');
       const header = document.querySelector('header');
@@ -39,8 +34,6 @@ export function Header({ onNavigate }: HeaderProps) {
         const top = el.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 80);
         window.scrollTo({ top, behavior: 'smooth' });
       }
-    } else {
-      navigate('/quote');
     }
   };
 
@@ -50,7 +43,7 @@ export function Header({ onNavigate }: HeaderProps) {
         <div className="flex items-center justify-between gap-4">
 
           {/* Logo */}
-          <div className="flex items-center gap-2 cursor-pointer" onClick={handleHomeClick}>
+          <Link to="/" onClick={handleHomeClick} className="flex items-center gap-2">
             <div className="bg-white shadow-sm text-white p-2 rounded-lg">
               <img
                 src={getSafeImageUrl(companyInfo?.logoUrl || '', 'https://res.cloudinary.com/dhiczfj7e/image/upload/v1774328232/LOGO-QHN_h3xglw.png')}
@@ -64,16 +57,16 @@ export function Header({ onNavigate }: HeaderProps) {
                 <div className="text-xs text-secondary-500 hidden sm:block line-clamp-1 max-w-[200px]">{companyInfo.headerTagline}</div>
               )}
             </div>
-          </div>
+          </Link>
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex gap-8 items-center">
-            <a href="#products" onClick={handleProductsClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors">
+            <Link to="/products" onClick={closeMenu} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors">
               Sản phẩm
-            </a>
-            <a href="" onClick={handleQuoteClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors">
+            </Link>
+            <Link to="/quote" onClick={handleQuoteClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors">
               Yêu cầu báo giá
-            </a>
+            </Link>
             <HeaderSearchBox className="w-64 xl:w-80" inputClassName="w-full" />
           </nav>
 
@@ -97,12 +90,12 @@ export function Header({ onNavigate }: HeaderProps) {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-secondary-200 bg-white shadow-lg pb-4">
           <nav className="container mx-auto px-4 py-4 flex flex-col gap-4">
-            <a href="#products" onClick={handleProductsClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors py-2">
+            <Link to="/products" onClick={closeMenu} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors py-2">
               Sản phẩm
-            </a>
-            <a href="/quote" onClick={handleQuoteClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors py-2">
+            </Link>
+            <Link to="/quote" onClick={handleQuoteClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors py-2">
               Yêu cầu báo giá
-            </a>
+            </Link>
             <div className="flex items-center gap-3 bg-primary-600 text-white px-4 py-3 rounded-lg mt-2">
               <Phone className="w-5 h-5" />
               <div>

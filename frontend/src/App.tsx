@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, useParams, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import { MainLayout, useCompatNavigation } from './layouts/MainLayout';
+import { MainLayout } from './layouts/MainLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // Pages
@@ -9,6 +9,7 @@ import { ProductListPage } from './pages/ProductListPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { QuotePage } from './pages/QuotePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 // Admin Pages and Layout
 import { AdminLayout } from './layouts/AdminLayout';
@@ -30,17 +31,14 @@ const queryClient = new QueryClient({
   }
 });
 
-// Wrappers needed because pages currently expect props
 const ProductsPageWrapper = () => {
-  const { handleNavigation, handleProductSelect } = useCompatNavigation();
   const { categorySlug } = useParams<{ categorySlug: string }>();
-  return <ProductListPage onNavigate={handleNavigation} onProductSelect={handleProductSelect} categorySlug={categorySlug} />;
+  return <ProductListPage categorySlug={categorySlug} />;
 };
 
 const ProductDetailWrapper = () => {
-  const { handleNavigation } = useCompatNavigation();
   const { slug } = useParams<{ slug: string }>();
-  return <ProductDetailPage onNavigate={handleNavigation} productId={slug} />;
+  return <ProductDetailPage key={slug} productId={slug} />;
 };
 
 export default function App() {
@@ -58,6 +56,7 @@ export default function App() {
                 <Route path="/product/:slug" element={<ProductDetailWrapper />} />
                 <Route path="/chinh-sach" element={<PolicyPage />} />
                 <Route path="/quote" element={<QuotePage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               {/* Admin Routes with React Query and React Router Outlet Component */}

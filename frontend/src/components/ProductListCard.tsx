@@ -1,22 +1,25 @@
 // ProductListCard.tsx — Card sản phẩm dùng trong trang danh sách /products
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Product } from '../types/product';
 import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface ProductListCardProps {
   product: Product;
   viewMode?: 'grid' | 'list'; // prop kept for API compatibility, layout handled by parent grid
-  onViewDetail?: () => void;
 }
 
-export function ProductListCard({ product, onViewDetail, viewMode: _viewMode }: ProductListCardProps) {
+export function ProductListCard({ product, viewMode: _viewMode }: ProductListCardProps) {
   const hasDiscount = product.originalPrice && product.originalPrice > product.price;
   const discountPct = hasDiscount
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
 
   return (
-    <div className="bg-white border border-secondary-200 rounded-xl overflow-hidden hover:border-primary-500 hover:shadow-xl transition-all group cursor-pointer">
+    <Link
+      to={`/product/${product.slug}`}
+      className="block bg-white border border-secondary-200 rounded-xl overflow-hidden hover:border-primary-500 hover:shadow-xl transition-all group"
+    >
       {/* Image — aspect-[4/3] + object-contain hiển thị toàn bộ sản phẩm, không bị crop */}
       <div className="relative aspect-[4/3] bg-secondary-50 overflow-hidden">
         <img
@@ -60,14 +63,11 @@ export function ProductListCard({ product, onViewDetail, viewMode: _viewMode }: 
         </div>
 
         {/* CTA */}
-        <button
-          onClick={onViewDetail}
-          className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors flex items-center justify-center gap-2"
-        >
+        <span className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold group-hover:bg-primary-700 transition-colors flex items-center justify-center gap-2">
           Xem chi tiết
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }

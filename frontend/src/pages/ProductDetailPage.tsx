@@ -1,13 +1,13 @@
 // ProductDetailPage.tsx
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, Phone, Mail, CheckCircle, Zap, Maximize2, Award, Shield, Truck, HeadphonesIcon, Loader } from 'lucide-react';
 import { useProduct, useRelatedProducts } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
-import { Product } from '../types/product';
+import { usePageSeo, toMetaDescription } from '../hooks/use-page-seo';
 import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface ProductDetailPageProps {
-  onNavigate?: (page: 'products' | 'quote-request' | 'product-detail', productName?: string, productId?: string) => void;
   productId?: string;
 }
 
@@ -33,11 +33,24 @@ const renderMarkdownImages = (text: string) => {
   return html;
 };
 
-export function ProductDetailPage({ onNavigate, productId }: ProductDetailPageProps) {
+export function ProductDetailPage({ productId }: ProductDetailPageProps) {
   const [selectedImage, setSelectedImage] = useState(0);
-  const { product, loading, error } = useProduct(productId || '');
+  const { product, loading, error, notFound } = useProduct(productId || '');
   const { products: relatedProducts } = useRelatedProducts(product?._id || '', 4);
   const { companyInfo } = useSettings();
+  const metaDescription = useMemo(
+    () => (product ? toMetaDescription(product.description) || product.name : undefined),
+    [product]
+  );
+
+  usePageSeo({
+    title: notFound ? 'Không tìm thấy sản phẩm' : product?.name,
+    description: metaDescription,
+    noindex: notFound,
+    canonicalPath: product ? `/product/${product.slug}` : undefined,
+    enabled: notFound || !!product,
+  });
+
   if (loading) {
     return (
       <div className="min-h-screen bg-secondary-50 flex items-center justify-center">
@@ -56,12 +69,12 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
           <div className="text-red-500 text-6xl mb-4">😕</div>
           <h2 className="text-2xl font-bold text-secondary-900 mb-2">Không tìm thấy sản phẩm</h2>
           <p className="text-secondary-600 mb-6">Sản phẩm bạn đang tìm không tồn tại hoặc đã bị xóa.</p>
-          <button
-            onClick={() => onNavigate?.('products')}
-            className="bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors"
+          <Link
+            to="/products"
+            className="inline-block bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors"
           >
             Quay lại danh sách sản phẩm
-          </button>
+          </Link>
         </div>
       </div>
     );
@@ -71,6 +84,7 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
   const categoryName = typeof product.category === 'object'
     ? product.category.name
     : product.category;
+  const categorySlug = typeof product.category === 'object' ? product.category.slug : undefined;
 
   // Per-product visibility config set by admin; defaults to shown if not set
   const vis = {
@@ -86,12 +100,18 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
       {/* Breadcrumb */}
       <div className="bg-white border-b border-secondary-200">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-2 text-sm text-secondary-600">
-            <button onClick={() => onNavigate?.('products')} className="hover:text-primary-600 flex items-center gap-2">
+          <div className="flex items-center gap-2 text-sm text-secondary-600 flex-wrap">
+            <Link to="/products" className="hover:text-primary-600 flex items-center gap-2">
               <ArrowLeft className="w-4 h-4" />
               Danh sách sản phẩm
-            </button>
+            </Link>
             <span>/</span>
+            {categorySlug && categoryName && (
+              <>
+                <Link to={`/products/${categorySlug}`} className="hover:text-primary-600">{categoryName}</Link>
+                <span>/</span>
+              </>
+            )}
             <span className="text-secondary-900 font-medium">{product.name}</span>
           </div>
         </div>
@@ -214,12 +234,13 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
 
               {/* CTA Buttons */}
               <div className="space-y-3 mb-6">
-                <button 
-                  onClick={() => onNavigate?.('quote-request', product.name, product._id)}
-                  className="w-full bg-primary-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-primary-700 transition-all transform hover:scale-105 shadow-lg"
+                <Link
+                  to="/quote"
+                  state={{ productName: product.name, productId: product._id }}
+                  className="block text-center w-full bg-primary-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-primary-700 transition-all transform hover:scale-105 shadow-lg"
                 >
                   Yêu cầu báo giá
-                </button>
+                </Link>
                 <button className="w-full border-2 border-primary-600 text-primary-600 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-colors">
                   Gọi tư vấn ngay
                 </button>
@@ -327,10 +348,10 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
             <h2 className="text-2xl font-bold text-secondary-900 mb-6">Sản phẩm liên quan</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map(relatedProduct => (
-                <div
+                <Link
                   key={relatedProduct._id}
-                  className="bg-white border border-secondary-200 rounded-xl overflow-hidden hover:border-primary-500 hover:shadow-xl transition-all group cursor-pointer"
-                  onClick={() => onNavigate?.('product-detail', relatedProduct.name, relatedProduct._id)}
+                  to={`/product/${relatedProduct.slug}`}
+                  className="block bg-white border border-secondary-200 rounded-xl overflow-hidden hover:border-primary-500 hover:shadow-xl transition-all group"
                 >
                   <div className="aspect-square bg-secondary-100 overflow-hidden">
                     <img
@@ -347,7 +368,7 @@ export function ProductDetailPage({ onNavigate, productId }: ProductDetailPagePr
                       {(relatedProduct.fieldVisibility?.capacity ?? true) && relatedProduct.capacity && <p>Năng lực: <span className="font-semibold">{relatedProduct.capacity}</span></p>}
                     </div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

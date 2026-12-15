@@ -5,11 +5,7 @@ import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/ima
 import { useSettings } from '../hooks/useSettings';
 import { QRCodeSVG } from 'qrcode.react';
 
-interface FooterProps {
-  onNavigate?: (page: 'admin') => void;
-}
-
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer() {
   const { companyInfo } = useSettings();
   const location = useLocation();
   

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useProduct } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
+import { usePageSeo } from '../hooks/use-page-seo';
 import quoteApi from '../api/quoteApi';
 import { getSafeImageUrl, handleImageError, FALLBACK_IMAGES } from '../utils/imageUtils';
 
@@ -97,6 +98,10 @@ export function QuotePage() {
 
   const { product } = useProduct(state.productId || '');
   const { companyInfo } = useSettings();
+  usePageSeo({
+    title: 'Yêu cầu báo giá',
+    description: 'Gửi yêu cầu báo giá để nhận tư vấn và báo giá chi tiết, nhanh chóng cho sản phẩm bạn cần.',
+  });
 
   const [formData, setFormData] = useState<QuoteFormData>({
     ...EMPTY_FORM,

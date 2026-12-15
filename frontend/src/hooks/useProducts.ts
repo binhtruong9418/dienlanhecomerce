@@ -3,8 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import productApi from '../api/productApi';
 import { Product, ProductFilters, ProductsResponse } from '../types/product';
 
-export const useProducts = (initialFilters?: ProductFilters) => {
-  const [page, setPage] = useState(initialFilters?.page || 1);
+export const useProducts = (initialFilters?: ProductFilters, page: number = 1) => {
   const [filters, setFilters] = useState<ProductFilters>(initialFilters || {});
 
   const { data, isLoading: loading, error, refetch } = useQuery({
@@ -17,12 +16,10 @@ export const useProducts = (initialFilters?: ProductFilters) => {
 
   const updateFilters = useCallback((newFilters: Partial<ProductFilters>) => {
     setFilters((prev: ProductFilters) => ({ ...prev, ...newFilters }));
-    setPage(1);
   }, []);
 
   const resetFilters = useCallback(() => {
     setFilters({});
-    setPage(1);
   }, []);
 
   return {
@@ -30,12 +27,11 @@ export const useProducts = (initialFilters?: ProductFilters) => {
     loading,
     error: error ? 'Không thể tải danh sách sản phẩm' : null,
     total: response?.total || 0,
-    page: response?.page || 1,
+    page,
     totalPages: response?.totalPages || 1,
     filters,
     updateFilters,
     resetFilters,
-    setPage,
     refetch,
   };
 };
@@ -54,7 +50,8 @@ export const useProduct = (idOrSlug: string) => {
   return { 
     product, 
     loading, 
-    error: error ? 'Không thể tải thông tin sản phẩm' : null 
+    error: error ? 'Không thể tải thông tin sản phẩm' : null,
+    notFound: (error as { response?: { status?: number } } | null)?.response?.status === 404,
   };
 };
 

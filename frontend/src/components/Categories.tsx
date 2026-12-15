@@ -1,10 +1,9 @@
 // components/Categories.tsx
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useCategories } from '../hooks/useCategories';
 import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 export function Categories() {
-  const navigate = useNavigate();
   const { categories, loading, error } = useCategories();
 
   // Chỉ lấy categories active
@@ -50,9 +49,10 @@ export function Categories() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {activeCategories.map((category) => {
             return (
-              <div
+              <Link
                 key={category._id}
-                className="group bg-white border-2 border-secondary-200 hover:border-primary-500 rounded-2xl overflow-hidden transition-all hover:shadow-2xl"
+                to={`/products/${category.slug}`}
+                className="block group bg-white border-2 border-secondary-200 hover:border-primary-500 rounded-2xl overflow-hidden transition-all hover:shadow-2xl"
               >
                 {/* Image */}
                 <div className="relative h-64 overflow-hidden bg-secondary-100">
@@ -71,20 +71,14 @@ export function Categories() {
                   <p className="text-secondary-600 leading-relaxed mb-4 line-clamp-3">
                     {category.description || `Sản phẩm ${category.name} chất lượng cao`}
                   </p>
-                  <button 
-                    onClick={() => {
-                      navigate(`/products/${category.slug}`);
-                      window.scrollTo(0, 0);
-                    }}
-                    className="text-primary-600 font-semibold hover:text-primary-700 flex items-center gap-2 group-hover:gap-3 transition-all"
-                  >
+                  <span className="text-primary-600 font-semibold group-hover:text-primary-700 flex items-center gap-2 group-hover:gap-3 transition-all">
                     Xem chi tiết
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
-                  </button>
+                  </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
