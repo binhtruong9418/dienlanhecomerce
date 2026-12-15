@@ -1,0 +1,66 @@
+import { Request, Response } from 'express';
+import Product from '../models/Product';
+import Category from '../models/Category';
+
+const HOST_PATTERN = /^[a-z0-9.-]+(:\d+)?$/i;
+
+const getSiteOrigin = (req: Request): string | null => {
+  const host = req.get('host') || '';
+  if (!HOST_PATTERN.test(host)) return null;
+  return `${req.protocol}://${host.toLowerCase().replace(/^www\./, '')}`;
+};
+
+const escapeXml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+const toUrlEntry = (loc: string, lastmod?: Date): string => {
+  const lastmodTag = lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
+  return `<url><loc>${escapeXml(loc)}</loc>${lastmodTag}</url>`;
+};
+
+export const getRobotsTxt = (req: Request, res: Response) => {
+  const origin = getSiteOrigin(req);
+  if (!origin) return res.status(400).type('text/plain').send('Invalid host');
+
+  res
+    .type('text/plain')
+    .set('Cache-Control', 'public, max-age=3600')
+    .vary('Host')
+    .send(['User-agent: *', 'Disallow: /admin', '', `Sitemap: ${origin}/sitemap.xml`, ''].join('\n'));
+};
+
+export const getSitemapXml = async (req: Request, res: Response) => {
+  const origin = getSiteOrigin(req);
+  if (!origin) return res.status(400).type('text/plain').send('Invalid host');
+
+  try {
+    const [categories, products] = await Promise.all([
+      Category.find({ status: 'active' }).select('slug updatedAt').lean(),
+      Product.find({ status: 'active' }).select('slug updatedAt').lean(),
+    ]);
+
+    const entries = [
+      toUrlEntry(`${origin}/`),
+      toUrlEntry(`${origin}/products`),
+      toUrlEntry(`${origin}/chinh-sach`),
+      ...categories.map((category) => toUrlEntry(`${origin}/products/${encodeURIComponent(category.slug)}`, category.updatedAt)),
+      ...products.map((product) => toUrlEntry(`${origin}/product/${encodeURIComponent(product.slug)}`, product.updatedAt)),
+    ];
+
+    res
+      .type('application/xml')
+      .set('Cache-Control', 'public, max-age=3600')
+      .vary('Host')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`
+      );
+  } catch (error) {
+    console.error('Generate sitemap error:', error);
+    res.status(500).type('text/plain').send('Sitemap unavailable');
+  }
+};

@@ -13,6 +13,7 @@ import categoryRoutes from './routes/categoryRoutes';
 import quoteRoutes from './routes/quoteRoutes';
 import adminRoutes from './routes/adminRoutes';
 import settingRoutes from './routes/settingRoutes';
+import seoRoutes from './routes/seo-routes';
 
 // Import database connection
 import connectDB from './config/database';
@@ -69,6 +70,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/quotes', quoteRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/settings', settingRoutes);
+app.use(seoRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

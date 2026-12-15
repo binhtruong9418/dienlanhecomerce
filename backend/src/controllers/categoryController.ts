@@ -45,7 +45,7 @@ export const getCategories = async (req: Request, res: Response) => {
 // @access  Public
 export const getCategoryBySlug = async (req: Request, res: Response) => {
   try {
-    const category = await Category.findOne({ slug: req.params.slug });
+    const category = await Category.findOne({ slug: req.params.slug, status: 'active' });
 
     if (!category) {
       return res.status(404).json({

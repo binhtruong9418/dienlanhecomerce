@@ -112,7 +112,7 @@ export const getProducts = async (req: Request, res: Response) => {
 // @access  Public
 export const getProductBySlug = async (req: Request, res: Response) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug }).populate('category', 'name slug');
+    const product = await Product.findOne({ slug: req.params.slug, status: 'active' }).populate('category', 'name slug');
 
     if (!product) {
       return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
