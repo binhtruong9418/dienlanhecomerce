@@ -1,15 +1,11 @@
 import { Phone, Mail, MapPin, Facebook, Youtube, Zap } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 import { useSettings } from '../hooks/useSettings';
 import { QRCodeSVG } from 'qrcode.react';
 
-interface FooterProps {
-  onNavigate?: (page: 'admin') => void;
-}
-
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer() {
   const { companyInfo } = useSettings();
   const location = useLocation();
   
@@ -31,7 +27,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <div className="flex items-center gap-2 mb-6">
               <div className="bg-white shadow-sm text-white p-2 rounded-lg">
                 <img 
-                  src={getSafeImageUrl(companyInfo?.logoUrl || '', 'https://res.cloudinary.com/dhiczfj7e/image/upload/v1774328232/LOGO-QHN_h3xglw.png')}
+                  src={getSafeImageUrl(optimizeImageUrl(companyInfo?.logoUrl, 96), 'https://res.cloudinary.com/dhiczfj7e/image/upload/v1774328232/LOGO-QHN_h3xglw.png')}
                   alt={companyInfo?.companyName || "Logo"} 
                   className="w-6 h-6 object-contain"
                 />

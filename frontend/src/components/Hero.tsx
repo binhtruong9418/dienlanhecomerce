@@ -2,13 +2,14 @@ import { ArrowRight } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSettings } from '../hooks/useSettings';
+import { optimizeImageUrl } from '../utils/imageUtils';
 
 const HERO_FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1766788467067-d443f19314b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmR1c3RyaWFsJTIwYWlyJTIwY29uZGl0aW9uZXIlMjBmYWN0b3J5fGVufDF8fHx8MTc2ODM2MDM5MXww&ixlib=rb-4.1.0&q=80&w=1080';
 const HERO_FALLBACK_TITLE = 'Giải pháp làm mát công nghiệp hiệu quả';
 const HERO_FALLBACK_DESC = 'Cung cấp điều hòa cây và quạt điều hòa chất lượng cao cho nhà xưởng, văn phòng và không gian thương mại. Công suất lớn, tiết kiệm điện, bảo hành chính hãng.';
 
 export function Hero() {
-  const { companyInfo } = useSettings();
+  const { companyInfo, isLoading } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/';
@@ -36,11 +37,14 @@ export function Hero() {
     <section className="relative min-h-screen w-full overflow-hidden">
       {/* Background Image - Fullscreen */}
       <div className="absolute inset-0">
-        <img
-          src={imageUrl}
-          alt="Banner trang chủ"
-          className="w-full h-full object-cover"
-        />
+        {!isLoading && (
+          <img
+            src={optimizeImageUrl(imageUrl, 1920)}
+            alt="Banner trang chủ"
+            {...{ fetchpriority: 'high' }}
+            className="w-full h-full object-cover"
+          />
+        )}
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/40"></div>
       </div>

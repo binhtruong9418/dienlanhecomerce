@@ -1,42 +1,67 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { FilterSidebar } from '../components/FilterSidebar';
 import { ProductListCard } from '../components/ProductListCard';
 import { Filter, Grid, List, ArrowLeft, Loader } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { useCategories } from '../hooks/useCategories';
-import { Product } from '../types/product';
+import { usePageSeo, parsePageParam } from '../hooks/use-page-seo';
+import { ProductFilters } from '../types/product';
 
 interface ProductListPageProps {
-  onNavigate?: (page: 'home' | 'product-detail') => void;
-  onProductSelect?: (product: Product) => void;
   categorySlug?: string;
 }
 
-export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: ProductListPageProps) {
+const PAGE_LINK_CLASS = 'min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 font-medium transition-colors text-sm inline-flex items-center justify-center';
+const PAGE_IDLE_CLASS = 'border-secondary-200 bg-white text-secondary-700 hover:border-primary-500 hover:text-primary-600';
+const PAGE_ACTIVE_CLASS = 'border-primary-600 bg-primary-600 text-white';
+const PAGE_DISABLED_CLASS = 'border-secondary-200 bg-white text-secondary-700 opacity-40 cursor-not-allowed';
+
+export function ProductListPage({ categorySlug }: ProductListPageProps) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const searchKeyword = searchParams.get('q') || undefined;
+  const currentPage = parsePageParam(searchParams.get('page'));
+  const navigationType = useNavigationType();
+  const navigate = useNavigate();
 
-  const { categories } = useCategories();
+  const { categories, loading: categoriesLoading, error: categoriesError } = useCategories();
 
-  // Find category name from slug for display
-  const activeCategory = categorySlug ? categories.find(c => c.slug === categorySlug) : null;
+  const activeCategory = categorySlug
+    ? categories.find(c => c.slug === categorySlug || c.oldSlugs?.includes(categorySlug))
+    : null;
+  const canonicalCategorySlug = activeCategory && activeCategory.slug !== categorySlug ? activeCategory.slug : null;
+  const unknownCategory = !!categorySlug && !categoriesLoading && !categoriesError && !activeCategory;
+  const listTitle = activeCategory?.name || 'Tất cả sản phẩm';
+
+  useEffect(() => {
+    if (canonicalCategorySlug) {
+      navigate({ pathname: `/products/${canonicalCategorySlug}`, search: searchParams.toString() }, { replace: true });
+    }
+  }, [canonicalCategorySlug, navigate, searchParams]);
+
+  usePageSeo({
+    title: searchKeyword
+      ? `Tìm kiếm "${searchKeyword}"`
+      : currentPage > 1 ? `${listTitle} - Trang ${currentPage}` : listTitle,
+    description: activeCategory?.description || `Danh sách ${listTitle.toLowerCase()} chính hãng, giá tốt, tư vấn và báo giá nhanh.`,
+    noindex: !!searchKeyword || unknownCategory,
+  });
 
   const {
     products,
     loading,
+    error,
     total,
     page,
     totalPages,
     filters,
     updateFilters,
-    setPage,
   } = useProducts({
     ...(categorySlug ? { category: categorySlug } : {}),
     ...(searchKeyword ? { search: searchKeyword } : {})
-  });
+  }, currentPage);
 
   // When categorySlug or search URL navigation changes, update filters
   useEffect(() => {
@@ -46,22 +71,52 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
     });
   }, [categorySlug, searchKeyword]);
 
+  useEffect(() => {
+    if (navigationType !== 'REPLACE') window.scrollTo(0, 0);
+  }, [currentPage]);
+
+  useEffect(() => {
+    if (!loading && !error && currentPage > totalPages) resetPage();
+  }, [loading, error, currentPage, totalPages]);
+
+  const resetPage = () => {
+    if (!searchParams.has('page')) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('page');
+      return next;
+    }, { replace: true });
+  };
+
+  const handleFilterChange = (newFilters: Partial<ProductFilters>) => {
+    updateFilters(newFilters);
+    resetPage();
+  };
+
+  const pageSearch = (targetPage: number) => {
+    const next = new URLSearchParams(searchParams);
+    if (targetPage > 1) next.set('page', String(targetPage));
+    else next.delete('page');
+    const query = next.toString();
+    return query ? `?${query}` : '';
+  };
+
   const handleSortChange = (value: string) => {
     switch (value) {
       case 'price-asc':
-        updateFilters({ sortBy: 'price', sortOrder: 'asc' });
+        handleFilterChange({ sortBy: 'price', sortOrder: 'asc' });
         break;
       case 'price-desc':
-        updateFilters({ sortBy: 'price', sortOrder: 'desc' });
+        handleFilterChange({ sortBy: 'price', sortOrder: 'desc' });
         break;
       case 'name':
-        updateFilters({ sortBy: 'name', sortOrder: 'asc' });
+        handleFilterChange({ sortBy: 'name', sortOrder: 'asc' });
         break;
       case 'newest':
-        updateFilters({ sortBy: 'createdAt', sortOrder: 'desc' });
+        handleFilterChange({ sortBy: 'createdAt', sortOrder: 'desc' });
         break;
       default:
-        updateFilters({ sortBy: 'views', sortOrder: 'desc' });
+        handleFilterChange({ sortBy: 'views', sortOrder: 'desc' });
     }
   };
 
@@ -72,17 +127,17 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
         <div className="container mx-auto px-4 py-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-secondary-600 mb-4 flex-wrap">
-            <button
-              onClick={() => onNavigate?.('home')}
+            <Link
+              to="/"
               className="hover:text-primary-600 flex items-center gap-2 min-h-[44px]"
             >
               <ArrowLeft className="w-4 h-4" />
               Trang chủ
-            </button>
+            </Link>
             <span>/</span>
             {activeCategory ? (
               <>
-                <a href="/products" className="hover:text-primary-600">Sản phẩm</a>
+                <Link to="/products" className="hover:text-primary-600">Sản phẩm</Link>
                 <span>/</span>
                 <span className="text-secondary-900 font-medium">{activeCategory.name}</span>
               </>
@@ -99,6 +154,9 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
                   ? `Kết quả tìm kiếm cho "${searchKeyword}"`
                   : (activeCategory ? activeCategory.name : 'Tất cả sản phẩm')}
               </h1>
+              {!searchKeyword && activeCategory?.description && (
+                <p className="text-secondary-700 mb-2 max-w-3xl whitespace-pre-line">{activeCategory.description}</p>
+              )}
               <p className="text-secondary-600 text-sm">Tìm thấy {total} sản phẩm</p>
             </div>
 
@@ -160,7 +218,7 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
           {/* Sidebar Filter - Desktop */}
           <FilterSidebar
             filters={filters}
-            onFilterChange={updateFilters}
+            onFilterChange={handleFilterChange}
           />
 
           {/* Mobile Filter Drawer */}
@@ -169,7 +227,7 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
             onClose={() => setFilterOpen(false)}
             isMobile={true}
             filters={filters}
-            onFilterChange={updateFilters}
+            onFilterChange={handleFilterChange}
           />
 
           {/* Product Grid */}
@@ -190,12 +248,12 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
                     ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
                     : 'grid-cols-1'
                 } gap-6`}>
-                  {products.map(product => (
+                  {products.map((product, index) => (
                     <ProductListCard
                       key={product._id}
                       product={product}
                       viewMode={viewMode}
-                      onViewDetail={() => onProductSelect?.(product)}
+                      priority={index < 4}
                     />
                   ))}
                 </div>
@@ -203,40 +261,34 @@ export function ProductListPage({ onNavigate, onProductSelect, categorySlug }: P
                 {/* Pagination — centered, wrapped for narrow viewports */}
                 {totalPages > 1 && (
                   <div className="mt-12 flex justify-center">
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {/* Previous button */}
-                      <button
-                        onClick={() => setPage(Math.max(1, page - 1))}
-                        disabled={page === 1}
-                        className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-secondary-200 bg-white text-secondary-700 font-medium hover:border-primary-500 hover:text-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
-                      >
-                        &laquo;
-                      </button>
+                    <nav aria-label="Phân trang" className="flex flex-wrap justify-center gap-2">
+                      {page > 1 ? (
+                        <Link to={{ search: pageSearch(page - 1) }} rel="prev" aria-label="Trang trước" className={`${PAGE_LINK_CLASS} ${PAGE_IDLE_CLASS}`}>
+                          &laquo;
+                        </Link>
+                      ) : (
+                        <span aria-hidden="true" className={`${PAGE_LINK_CLASS} ${PAGE_DISABLED_CLASS}`}>&laquo;</span>
+                      )}
 
-                      {/* Page numbers */}
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                        <button
+                        <Link
                           key={p}
-                          onClick={() => setPage(p)}
-                          className={`min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 font-medium transition-colors text-sm ${
-                            p === page
-                              ? 'border-primary-600 bg-primary-600 text-white'
-                              : 'border-secondary-200 bg-white text-secondary-700 hover:border-primary-500 hover:text-primary-600'
-                          }`}
+                          to={{ search: pageSearch(p) }}
+                          aria-current={p === page ? 'page' : undefined}
+                          className={`${PAGE_LINK_CLASS} ${p === page ? PAGE_ACTIVE_CLASS : PAGE_IDLE_CLASS}`}
                         >
                           {p}
-                        </button>
+                        </Link>
                       ))}
 
-                      {/* Next button */}
-                      <button
-                        onClick={() => setPage(Math.min(totalPages, page + 1))}
-                        disabled={page === totalPages}
-                        className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-lg border-2 border-secondary-200 bg-white text-secondary-700 font-medium hover:border-primary-500 hover:text-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
-                      >
-                        &raquo;
-                      </button>
-                    </div>
+                      {page < totalPages ? (
+                        <Link to={{ search: pageSearch(page + 1) }} rel="next" aria-label="Trang sau" className={`${PAGE_LINK_CLASS} ${PAGE_IDLE_CLASS}`}>
+                          &raquo;
+                        </Link>
+                      ) : (
+                        <span aria-hidden="true" className={`${PAGE_LINK_CLASS} ${PAGE_DISABLED_CLASS}`}>&raquo;</span>
+                      )}
+                    </nav>
                   </div>
                 )}
               </>

@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import { useProduct } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
+import { usePageSeo } from '../hooks/use-page-seo';
 import quoteApi from '../api/quoteApi';
-import { getSafeImageUrl, handleImageError, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { getSafeImageUrl, optimizeImageUrl, handleImageError, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface QuoteFormData {
   customerName: string;
@@ -97,6 +98,10 @@ export function QuotePage() {
 
   const { product } = useProduct(state.productId || '');
   const { companyInfo } = useSettings();
+  usePageSeo({
+    title: 'Yêu cầu báo giá',
+    description: 'Gửi yêu cầu báo giá để nhận tư vấn và báo giá chi tiết, nhanh chóng cho sản phẩm bạn cần.',
+  });
 
   const [formData, setFormData] = useState<QuoteFormData>({
     ...EMPTY_FORM,
@@ -188,7 +193,9 @@ export function QuotePage() {
                 <div className="flex items-center gap-4 p-4">
                   <div className="w-16 h-16 rounded-xl overflow-hidden bg-secondary-50 border border-secondary-100 flex-shrink-0">
                     <img
-                      src={getSafeImageUrl(product.images?.[0])}
+                      src={getSafeImageUrl(optimizeImageUrl(product.images?.[0], 200))}
+                      loading="lazy"
+                      decoding="async"
                       alt={product.name}
                       className="w-full h-full object-contain p-2"
                       onError={e => handleImageError(e, FALLBACK_IMAGES.product)}

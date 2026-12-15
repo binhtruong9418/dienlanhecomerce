@@ -99,6 +99,24 @@ networks:
     external: true
 ```
 
+### nginx/conf.d/00-default.conf
+
+Từ chối mọi host không khai báo (subdomain lạ, truy cập thẳng IP) để không lộ nội dung trùng lặp cho bot.
+
+```nginx
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+```
+
 ### nginx/conf.d/phukienquathoinuoc.com.conf
 
 ```nginx
@@ -106,18 +124,34 @@ server {
     listen 80;
     server_name phukienquathoinuoc.com www.phukienquathoinuoc.com;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
-    location / { return 301 https://$host$request_uri; }
+    location / { return 301 https://phukienquathoinuoc.com$request_uri; }
 }
 
 server {
     listen 443 ssl;
-    server_name phukienquathoinuoc.com www.phukienquathoinuoc.com;
+    http2 on;
+    server_name www.phukienquathoinuoc.com;
+
+    ssl_certificate /etc/letsencrypt/live/phukienquathoinuoc.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/phukienquathoinuoc.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    return 301 https://phukienquathoinuoc.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name phukienquathoinuoc.com;
 
     ssl_certificate /etc/letsencrypt/live/phukienquathoinuoc.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/phukienquathoinuoc.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
     client_max_body_size 20M;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
 
     location / {
         resolver 127.0.0.11 valid=10s;   # Docker internal DNS — lazy resolve
@@ -131,6 +165,7 @@ server {
 }
 ```
 
+> `www` luôn 301 về tên miền gốc (canonical, sitemap và robots đều dùng tên miền gốc).
 > Dùng `resolver 127.0.0.11` + `set $upstream` để nginx không crash khi container chưa online.
 > Copy file này, đổi domain + container name để thêm website mới.
 
@@ -327,4 +362,20 @@ SMTP_PASS=
 ADMIN_EMAIL=
 ADMIN_PASSWORD=
 GA4_PROPERTY_ID=
+```
+
+CI (`.github/workflows/cicd.yml`) ghi file này từ secret `PHUKIEN_ENV` / `BINHMINH_ENV`, rồi tự nối thêm 2 biến:
+
+| Biến | Nguồn trên GitHub | Dùng cho |
+|---|---|---|
+| `GA4_MEASUREMENT_ID` | Variable `PHUKIEN_GA4_MEASUREMENT_ID` / `BINHMINH_GA4_MEASUREMENT_ID` | Thẻ gtag do backend chèn vào `<head>` (để trống = không gắn GA) |
+| `GA4_SERVICE_ACCOUNT_JSON` | Secret `GA4_SERVICE_ACCOUNT_JSON` (nén 1 dòng bằng `jq -c`) | Dashboard GA4 trong admin; không còn file `google-service-account.json` |
+
+`FRONTEND_INTERNAL_URL` (mặc định `http://frontend`) là nơi backend lấy `index.html` để chèn meta SEO; chỉ cần đặt khi chạy local (vd. `http://127.0.0.1:8088`).
+
+Đổi slug sang chuẩn tiếng Việt cho dữ liệu cũ (chạy một lần sau khi deploy, slug cũ vẫn 301 sang slug mới):
+
+```bash
+docker exec <backend_container> npm run migrate:slugs:run -- --dry-run
+docker exec <backend_container> npm run migrate:slugs:run
 ```

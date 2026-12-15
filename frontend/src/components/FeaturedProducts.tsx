@@ -1,14 +1,9 @@
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useFeaturedProducts } from '../hooks/useProducts';
-import { Product } from '../types/product';
-import { handleImageError, getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
-interface FeaturedProductsProps {
-  onNavigate?: (page: 'products') => void;
-  onProductSelect?: (product: Product) => void;
-}
-
-export function FeaturedProducts({ onNavigate, onProductSelect }: FeaturedProductsProps) {
+export function FeaturedProducts() {
   const { products, loading } = useFeaturedProducts(6);
 
   if (loading) {
@@ -48,15 +43,17 @@ export function FeaturedProducts({ onNavigate, onProductSelect }: FeaturedProduc
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {productList.map((product) => (
-            <div
+            <Link
               key={product._id}
-              className="bg-white rounded-xl overflow-hidden border border-secondary-200 hover:border-primary-500 hover:shadow-xl transition-all group cursor-pointer"
-              onClick={() => onProductSelect?.(product)}
+              to={`/product/${product.slug}`}
+              className="block bg-white rounded-xl overflow-hidden border border-secondary-200 hover:border-primary-500 hover:shadow-xl transition-all group"
             >
               {/* Image — aspect-[4/3] + object-contain để hiện toàn bộ ảnh sản phẩm */}
               <div className="relative aspect-[4/3] bg-secondary-50 overflow-hidden">
                 <img
-                  src={getSafeImageUrl(product.images?.[0])}
+                  src={getSafeImageUrl(optimizeImageUrl(product.images?.[0], 600))}
+                  loading="lazy"
+                  decoding="async"
                   alt={product.name}
                   className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => handleImageError(e, FALLBACK_IMAGES.product)}
@@ -88,24 +85,24 @@ export function FeaturedProducts({ onNavigate, onProductSelect }: FeaturedProduc
                 </div>
 
                 {/* Button */}
-                <button className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors flex items-center justify-center gap-2">
+                <span className="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold group-hover:bg-primary-700 transition-colors flex items-center justify-center gap-2">
                   Xem chi tiết
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
         {/* View More */}
         {productList.length > 0 && (
           <div className="text-center mt-12">
-            <button
-              onClick={() => onNavigate?.('products')}
-              className="border-2 border-primary-600 text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-primary-600 hover:text-white transition-colors"
+            <Link
+              to="/products"
+              className="inline-block border-2 border-primary-600 text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-primary-600 hover:text-white transition-colors"
             >
               Xem tất cả sản phẩm
-            </button>
+            </Link>
           </div>
         )}
       </div>

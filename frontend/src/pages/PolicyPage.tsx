@@ -1,16 +1,17 @@
 // PolicyPage.tsx — Trang chính sách tại /chinh-sach
 import DOMPurify from 'dompurify';
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, FileText, Loader, Shield } from 'lucide-react';
 import { useSettings } from '../hooks/useSettings';
+import { usePageSeo, toMetaDescription } from '../hooks/use-page-seo';
 
 export function PolicyPage() {
   const { companyInfo, isLoading } = useSettings();
 
-  useEffect(() => {
-    document.title = `Chính sách - ${companyInfo?.companyName || 'Phụ kiện quạt hơi nước'}`;
-  }, [companyInfo?.companyName]);
+  usePageSeo({
+    title: 'Chính sách',
+    description: toMetaDescription(companyInfo?.policyContent) || 'Chính sách bảo hành, đổi trả, vận chuyển và điều khoản sử dụng.',
+  });
 
   const cleanHtml = DOMPurify.sanitize(companyInfo?.policyContent ?? '');
 

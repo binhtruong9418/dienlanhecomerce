@@ -3,6 +3,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 export interface IProduct extends Document {
   name: string;
   slug: string;
+  oldSlugs: string[];
   productModel: string;
   category: mongoose.Types.ObjectId;
   brand: string;
@@ -50,6 +51,11 @@ const productSchema = new Schema<IProduct>(
       unique: true,
       lowercase: true,
       trim: true,
+    },
+    oldSlugs: {
+      type: [String],
+      default: [],
+      index: true,
     },
     category: {
       type: Schema.Types.ObjectId,

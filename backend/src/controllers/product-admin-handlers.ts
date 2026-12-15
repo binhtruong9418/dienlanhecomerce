@@ -1,7 +1,7 @@
 // Admin-only product CRUD handlers
 import { Request, Response } from 'express';
 import Product from '../models/Product';
-import slugify from 'slugify';
+import { buildUniqueSlug } from '../utils/vietnamese-slug';
 
 // @desc    Get product by ID (admin)
 // @route   GET /api/products/id/:id
@@ -27,7 +27,8 @@ export const getProductById = async (req: Request, res: Response) => {
 export const createProduct = async (req: Request, res: Response) => {
   try {
     const productData = { ...req.body };
-    productData.slug = slugify(productData.name, { lower: true, strict: true });
+    productData.slug = await buildUniqueSlug(Product, productData.name || '');
+    delete productData.oldSlugs;
 
     const product = await Product.create(productData);
     res.status(201).json({ success: true, product });
@@ -48,9 +49,10 @@ export const updateProduct = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
     }
 
+    const { slug: _ignoredSlug, oldSlugs: _ignoredOldSlugs, ...updateData } = req.body;
     const updatedProduct = await Product.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       { new: true, runValidators: true }
     ).populate('category', 'name slug');
 

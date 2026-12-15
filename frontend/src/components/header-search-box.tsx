@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import productApi from '../api/productApi';
 import { useDebounce } from '../hooks/useDebounce';
-import { getSafeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 
 interface HeaderSearchBoxProps {
   onSelect?: () => void; // called after navigating (e.g. close mobile menu)
@@ -81,7 +81,9 @@ export function HeaderSearchBox({ onSelect, className = '', inputClassName = '' 
                   className="p-3 hover:bg-secondary-50 cursor-pointer flex items-center gap-3 border-b border-secondary-100 last:border-b-0"
                 >
                   <img
-                    src={getSafeImageUrl(product.images?.[0], FALLBACK_IMAGES.product)}
+                    src={getSafeImageUrl(optimizeImageUrl(product.images?.[0], 96), FALLBACK_IMAGES.product)}
+                    loading="lazy"
+                    decoding="async"
                     alt={product.name}
                     className="w-12 h-12 rounded object-cover"
                   />

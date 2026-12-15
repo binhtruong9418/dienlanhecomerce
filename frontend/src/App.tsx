@@ -1,6 +1,8 @@
+import { lazy, Suspense, type ComponentType } from 'react';
+import { Loader } from 'lucide-react';
 import { BrowserRouter, Routes, Route, useParams, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import { MainLayout, useCompatNavigation } from './layouts/MainLayout';
+import { MainLayout } from './layouts/MainLayout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // Pages
@@ -9,17 +11,41 @@ import { ProductListPage } from './pages/ProductListPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { QuotePage } from './pages/QuotePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-// Admin Pages and Layout
-import { AdminLayout } from './layouts/AdminLayout';
-import { DashboardAdmin } from './pages/admin/DashboardAdmin';
-import { ProductsAdmin } from './pages/admin/ProductsAdmin';
-import { ProductFormPage } from './pages/admin/ProductFormPage';
-import { CategoriesAdmin } from './pages/admin/CategoriesAdmin';
-import { CategoryFormPage } from './pages/admin/CategoryFormPage';
-import { RequestsAdmin } from './pages/admin/RequestsAdmin';
-import { RequestDetailPage } from './pages/admin/RequestDetailPage';
-import { SettingsAdmin } from './pages/admin/SettingsAdmin';
+const CHUNK_RELOAD_KEY = 'chunk-reload-attempted';
+
+const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(async () => {
+    try {
+      const module = await load();
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      return { default: module[name] };
+    } catch (error) {
+      if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+        window.location.reload();
+        return new Promise<never>(() => {});
+      }
+      throw error;
+    }
+  });
+
+const AdminLayout = lazyNamed(() => import('./layouts/AdminLayout'), 'AdminLayout');
+const DashboardAdmin = lazyNamed(() => import('./pages/admin/DashboardAdmin'), 'DashboardAdmin');
+const ProductsAdmin = lazyNamed(() => import('./pages/admin/ProductsAdmin'), 'ProductsAdmin');
+const ProductFormPage = lazyNamed(() => import('./pages/admin/ProductFormPage'), 'ProductFormPage');
+const CategoriesAdmin = lazyNamed(() => import('./pages/admin/CategoriesAdmin'), 'CategoriesAdmin');
+const CategoryFormPage = lazyNamed(() => import('./pages/admin/CategoryFormPage'), 'CategoryFormPage');
+const RequestsAdmin = lazyNamed(() => import('./pages/admin/RequestsAdmin'), 'RequestsAdmin');
+const RequestDetailPage = lazyNamed(() => import('./pages/admin/RequestDetailPage'), 'RequestDetailPage');
+const SettingsAdmin = lazyNamed(() => import('./pages/admin/SettingsAdmin'), 'SettingsAdmin');
+
+const AdminFallback = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <Loader className="w-8 h-8 animate-spin text-primary-600" />
+  </div>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,17 +56,14 @@ const queryClient = new QueryClient({
   }
 });
 
-// Wrappers needed because pages currently expect props
 const ProductsPageWrapper = () => {
-  const { handleNavigation, handleProductSelect } = useCompatNavigation();
   const { categorySlug } = useParams<{ categorySlug: string }>();
-  return <ProductListPage onNavigate={handleNavigation} onProductSelect={handleProductSelect} categorySlug={categorySlug} />;
+  return <ProductListPage categorySlug={categorySlug} />;
 };
 
 const ProductDetailWrapper = () => {
-  const { handleNavigation } = useCompatNavigation();
   const { slug } = useParams<{ slug: string }>();
-  return <ProductDetailPage onNavigate={handleNavigation} productId={slug} />;
+  return <ProductDetailPage key={slug} productId={slug} />;
 };
 
 export default function App() {
@@ -58,10 +81,18 @@ export default function App() {
                 <Route path="/product/:slug" element={<ProductDetailWrapper />} />
                 <Route path="/chinh-sach" element={<PolicyPage />} />
                 <Route path="/quote" element={<QuotePage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               {/* Admin Routes with React Query and React Router Outlet Component */}
-              <Route path="/admin" element={<AdminLayout />}>
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={<AdminFallback />}>
+                    <AdminLayout />
+                  </Suspense>
+                }
+              >
                 <Route index element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="dashboard" element={<DashboardAdmin />} />
                 <Route path="products" element={<ProductsAdmin />} />

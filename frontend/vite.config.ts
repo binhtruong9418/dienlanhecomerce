@@ -69,6 +69,10 @@
         '/uploads': {
           target: 'http://localhost:5000',
           changeOrigin: true
+        },
+        '^/(robots\\.txt|sitemap\\.xml)(\\?.*)?$': {
+          target: 'http://localhost:5000',
+          changeOrigin: false
         }
       }
     },
@@ -89,6 +93,10 @@
         '/uploads': {
           target: 'http://localhost:5000',
           changeOrigin: true
+        },
+        '^/(robots\\.txt|sitemap\\.xml)(\\?.*)?$': {
+          target: 'http://localhost:5000',
+          changeOrigin: false
         }
       }
     }

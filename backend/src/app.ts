@@ -13,6 +13,8 @@ import categoryRoutes from './routes/categoryRoutes';
 import quoteRoutes from './routes/quoteRoutes';
 import adminRoutes from './routes/adminRoutes';
 import settingRoutes from './routes/settingRoutes';
+import seoRoutes from './routes/seo-routes';
+import pageRenderRoutes from './routes/page-render-routes';
 
 // Import database connection
 import connectDB from './config/database';
@@ -32,6 +34,9 @@ const app = express();
 // Connect to database
 connectDB();
 
+app.set('trust proxy', 1);
+app.use('/__render', pageRenderRoutes);
+
 // Middleware
 app.use(helmet());
 app.use(cors({
@@ -48,9 +53,6 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// Trust proxy (nginx) để lấy IP thật của client
-app.set('trust proxy', 1);
 
 // Rate limiting - per real client IP
 const limiter = rateLimit({
@@ -69,6 +71,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/quotes', quoteRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/settings', settingRoutes);
+app.use(seoRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
