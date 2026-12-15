@@ -59,11 +59,22 @@ const setCanonical = (href: string | null) => {
   link.setAttribute('href', href);
 };
 
+const normalizePath = (pathname: string): string => (pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname);
+
+const removeStaleStructuredData = (pathname: string) => {
+  const path = normalizePath(pathname);
+  document.head
+    .querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"][data-path]')
+    .forEach((script) => {
+      if (script.dataset.path !== path) script.remove();
+    });
+};
+
 const buildCanonicalUrl = (pathname: string, search: string): string => {
   const origin = `${window.location.protocol}//${window.location.host.replace(/^www\./, '')}`;
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const path = normalizePath(pathname);
   const page = parsePageParam(new URLSearchParams(search).get('page'));
-  return `${origin}${path}${page > 1 ? `?page=${page}` : ''}`;
+  return `${origin}${path}${page > 1 && path.startsWith('/products') ? `?page=${page}` : ''}`;
 };
 
 export const usePageSeo = ({
@@ -75,6 +86,10 @@ export const usePageSeo = ({
 }: PageSeoOptions = {}) => {
   const { companyInfo } = useSettings();
   const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    removeStaleStructuredData(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     if (!enabled) return;

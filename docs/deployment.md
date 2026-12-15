@@ -328,3 +328,19 @@ ADMIN_EMAIL=
 ADMIN_PASSWORD=
 GA4_PROPERTY_ID=
 ```
+
+CI (`.github/workflows/cicd.yml`) ghi file này từ secret `PHUKIEN_ENV` / `BINHMINH_ENV`, rồi tự nối thêm 2 biến:
+
+| Biến | Nguồn trên GitHub | Dùng cho |
+|---|---|---|
+| `GA4_MEASUREMENT_ID` | Variable `PHUKIEN_GA4_MEASUREMENT_ID` / `BINHMINH_GA4_MEASUREMENT_ID` | Thẻ gtag do backend chèn vào `<head>` (để trống = không gắn GA) |
+| `GA4_SERVICE_ACCOUNT_JSON` | Secret `GA4_SERVICE_ACCOUNT_JSON` (nén 1 dòng bằng `jq -c`) | Dashboard GA4 trong admin; không còn file `google-service-account.json` |
+
+`FRONTEND_INTERNAL_URL` (mặc định `http://frontend`) là nơi backend lấy `index.html` để chèn meta SEO; chỉ cần đặt khi chạy local (vd. `http://127.0.0.1:8088`).
+
+Đổi slug sang chuẩn tiếng Việt cho dữ liệu cũ (chạy một lần sau khi deploy, slug cũ vẫn 301 sang slug mới):
+
+```bash
+docker exec <backend_container> npm run migrate:slugs:run -- --dry-run
+docker exec <backend_container> npm run migrate:slugs:run
+```

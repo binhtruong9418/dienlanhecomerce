@@ -4,7 +4,7 @@ import Category from '../models/Category';
 
 const HOST_PATTERN = /^[a-z0-9.-]+(:\d+)?$/i;
 
-const getSiteOrigin = (req: Request): string | null => {
+export const getSiteOrigin = (req: Request): string | null => {
   const host = req.get('host') || '';
   if (!HOST_PATTERN.test(host)) return null;
   return `${req.protocol}://${host.toLowerCase().replace(/^www\./, '')}`;
