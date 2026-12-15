@@ -213,7 +213,7 @@ export const getProductFilters = async (req: Request, res: Response) => {
         { $group: { _id: '$category', count: { $sum: 1 } } },
       ]),
       Product.aggregate([
-        { $match: { status: 'active', power: { $exists: true, $ne: '' } } },
+        { $match: { status: 'active', power: { $exists: true, $nin: ['', '0'] }, 'fieldVisibility.power': { $ne: false } } },
         { $group: { _id: '$power', count: { $sum: 1 } } },
         { $sort: { _id: 1 } },
       ]),
