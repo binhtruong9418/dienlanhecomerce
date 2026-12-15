@@ -54,7 +54,7 @@ export function Header() {
             <div>
               <div className="font-bold text-xl text-primary-700">{companyInfo?.companyName || 'PK Quạt hơi nước'}</div>
               {companyInfo?.headerTagline && (
-                <div className="text-xs text-secondary-500 hidden sm:block line-clamp-1 max-w-[200px]">{companyInfo.headerTagline}</div>
+                <div className="text-xs text-secondary-500 hidden sm:block truncate max-w-[200px]">{companyInfo.headerTagline}</div>
               )}
             </div>
           </Link>

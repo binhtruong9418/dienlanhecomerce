@@ -262,15 +262,15 @@ function LoadingSkeleton() {
       <div className="px-6 md:px-10 py-7 space-y-3.5 animate-pulse">
         <div className="h-6 bg-secondary-100 rounded-lg w-2/3" />
         {[100, 90, 95, 80].map((w, i) => (
-          <div key={i} className={`h-4 bg-secondary-100 rounded w-[${w}%]`} />
+          <div key={i} className="h-4 bg-secondary-100 rounded" style={{ width: `${w}%` }} />
         ))}
         <div className="h-5 bg-secondary-100 rounded-lg w-1/2 mt-5" />
         {[92, 88, 75, 95, 60].map((w, i) => (
-          <div key={i} className={`h-4 bg-secondary-100 rounded w-[${w}%]`} />
+          <div key={i} className="h-4 bg-secondary-100 rounded" style={{ width: `${w}%` }} />
         ))}
         <div className="h-5 bg-secondary-100 rounded-lg w-2/5 mt-5" />
         {[85, 90].map((w, i) => (
-          <div key={i} className={`h-4 bg-secondary-100 rounded w-[${w}%]`} />
+          <div key={i} className="h-4 bg-secondary-100 rounded" style={{ width: `${w}%` }} />
         ))}
       </div>
     </div>

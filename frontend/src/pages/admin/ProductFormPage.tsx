@@ -326,7 +326,7 @@ export function ProductFormPage() {
               {form.images?.map((url, i) => (
                 <div key={i} className="relative group aspect-square">
                   <img src={getSafeImageUrl(url)} className="w-full h-full object-cover rounded border-2 border-secondary-200" onError={e => handleImageError(e, FALLBACK_IMAGES.product)} />
-                  <button type="button" onClick={() => removeImage(i)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => removeImage(i)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
                 </div>
               ))}
             </div>

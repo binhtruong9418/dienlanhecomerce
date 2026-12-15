@@ -548,8 +548,8 @@ function PageHeader() {
           <span className="text-white/90">Yêu cầu báo giá</span>
         </nav>
 
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">Yêu cầu báo giá</h1>
-        <p className="text-secondary-900 text-sm sm:text-base max-w-xl mb-5">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 text-white">Yêu cầu báo giá</h1>
+        <p className="text-white/80 text-sm sm:text-base max-w-xl mb-5">
           Điền thông tin — đội ngũ kỹ thuật sẽ tư vấn và gửi báo giá chi tiết trong vòng 2 giờ.
         </p>
       </div>
