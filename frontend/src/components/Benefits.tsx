@@ -1,24 +1,24 @@
-import { Zap, Maximize2, Wrench } from 'lucide-react';
+import { ShieldCheck, Wrench, Headphones } from 'lucide-react';
 
 export function Benefits() {
   const benefits = [
     {
-      icon: Zap,
-      title: 'Tiết kiệm điện',
-      description: 'Công nghệ Inverter giúp tiết kiệm đến 60% điện năng so với máy thường. Vận hành êm ái, ổn định.',
-      color: 'bg-yellow-500',
-    },
-    {
-      icon: Maximize2,
-      title: 'Làm mát diện rộng',
-      description: 'Công suất lớn, phù hợp cho không gian từ 30-80m². Luồng gió mạnh mẽ, phân bổ đều khắp phòng.',
+      icon: ShieldCheck,
+      title: 'Hàng chính hãng',
+      description: 'Sản phẩm và linh kiện có nguồn gốc rõ ràng, được kiểm tra kỹ trước khi giao đến khách hàng.',
       color: 'bg-blue-500',
     },
     {
       icon: Wrench,
-      title: 'Bền bỉ, dễ bảo trì',
-      description: 'Thiết kế chắc chắn, tuổi thọ cao. Dễ dàng vệ sinh, bảo trì định kỳ. Hỗ trợ kỹ thuật 24/7.',
+      title: 'Bảo hành rõ ràng',
+      description: 'Chính sách bảo hành, đổi trả minh bạch. Hỗ trợ kỹ thuật và xử lý sự cố nhanh chóng.',
       color: 'bg-green-500',
+    },
+    {
+      icon: Headphones,
+      title: 'Tư vấn tận tình',
+      description: 'Tư vấn đúng nhu cầu, báo giá nhanh qua hotline và Zalo, đồng hành cả sau khi mua hàng.',
+      color: 'bg-yellow-500',
     },
   ];
 
