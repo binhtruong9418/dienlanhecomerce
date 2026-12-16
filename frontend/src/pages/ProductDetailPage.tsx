@@ -6,6 +6,7 @@ import { useProduct, useRelatedProducts } from '../hooks/useProducts';
 import { useSettings } from '../hooks/useSettings';
 import { usePageSeo, toMetaDescription } from '../hooks/use-page-seo';
 import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { toTelHref } from '../utils/analytics';
 
 const hasSpec = (value?: string) => {
   const v = value?.trim();
@@ -257,9 +258,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                 >
                   Yêu cầu báo giá
                 </Link>
-                <button className="w-full border-2 border-primary-600 text-primary-600 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-colors">
+                <a href={toTelHref(companyInfo?.phone)} className="block text-center w-full border-2 border-primary-600 text-primary-600 py-3 rounded-lg font-semibold hover:bg-primary-50 transition-colors">
                   Gọi tư vấn ngay
-                </button>
+                </a>
               </div>
 
               {/* Hotline */}
@@ -271,7 +272,7 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                     </div>
                     <div>
                       <p className="text-sm opacity-90">Hotline tư vấn</p>
-                      <p className="text-2xl font-bold">{companyInfo?.phone || '1900 xxxx'}</p>
+                      <a href={toTelHref(companyInfo?.phone)} className="block text-2xl font-bold hover:underline">{companyInfo?.phone || '1900 xxxx'}</a>
                     </div>
                   </div>
                 </div>

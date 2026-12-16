@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { handleImageError, getSafeImageUrl, optimizeImageUrl, FALLBACK_IMAGES } from '../utils/imageUtils';
 import { useSettings } from '../hooks/useSettings';
+import { toTelHref } from '../utils/analytics';
 import { QRCodeSVG } from 'qrcode.react';
 
 export function Footer() {
@@ -44,7 +45,7 @@ export function Footer() {
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-primary-400 flex-shrink-0" />
                 <div>
-                  <p className="font-semibold text-white">Hotline: {companyInfo?.phone || '1900 xxxx'}</p>
+                  <a href={toTelHref(companyInfo?.phone)} className="font-semibold text-white hover:text-primary-400 transition-colors">Hotline: {companyInfo?.phone || '1900 xxxx'}</a>
                   <p className="text-xs">Tư vấn 24/7</p>
                 </div>
               </li>

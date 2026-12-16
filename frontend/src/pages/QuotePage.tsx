@@ -12,6 +12,7 @@ import { useSettings } from '../hooks/useSettings';
 import { usePageSeo } from '../hooks/use-page-seo';
 import quoteApi from '../api/quoteApi';
 import { getSafeImageUrl, optimizeImageUrl, handleImageError, FALLBACK_IMAGES } from '../utils/imageUtils';
+import { toTelHref, trackEvent } from '../utils/analytics';
 
 interface QuoteFormData {
   customerName: string;
@@ -59,7 +60,7 @@ function SuccessScreen({ phone, onReset }: { phone?: string; onReset: () => void
 
         {phone && (
           <a
-            href={`tel:${phone}`}
+            href={toTelHref(phone)}
             className="flex items-center justify-center gap-3 bg-primary-50 hover:bg-primary-100 transition-colors rounded-xl p-4 mb-6"
           >
             <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -120,6 +121,7 @@ export function QuotePage() {
   const mutation = useMutation({
     mutationFn: (fd: FormData) => quoteApi.submitQuoteRequest(fd),
     onSuccess: () => {
+      trackEvent('generate_lead', { form_location: 'quote_page' });
       setSuccess(true);
       setFormData(EMPTY_FORM);
       setUploadedFiles([]);
@@ -425,7 +427,7 @@ export function QuotePage() {
 
             {/* Phone CTA — most important on mobile too */}
             <a
-              href={`tel:${companyInfo?.phone}`}
+              href={toTelHref(companyInfo?.phone)}
               className="flex items-center gap-4 bg-primary-600 hover:bg-primary-700 transition-colors rounded-2xl p-5 shadow-md group"
             >
               <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-white/30 transition-colors">

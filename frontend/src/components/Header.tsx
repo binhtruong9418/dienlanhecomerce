@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useSettings } from '../hooks/useSettings';
 import { getSafeImageUrl, optimizeImageUrl } from '../utils/imageUtils';
+import { toTelHref } from '../utils/analytics';
 import { HeaderSearchBox } from './header-search-box';
 
 export function Header() {
@@ -71,13 +72,13 @@ export function Header() {
           </nav>
 
           {/* Hotline */}
-          <div className="hidden md:flex items-center gap-3 bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors cursor-pointer">
+          <a href={toTelHref(companyInfo?.phone)} className="hidden md:flex items-center gap-3 bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors">
             <Phone className="w-5 h-5" />
             <div>
               <div className="text-xs opacity-90">Hotline tư vấn</div>
               <div className="font-bold text-lg">{companyInfo?.phone || '1900 xxxx'}</div>
             </div>
-          </div>
+          </a>
 
           {/* Mobile toggle */}
           <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 hover:bg-secondary-100 rounded-lg transition-colors">
@@ -96,13 +97,13 @@ export function Header() {
             <Link to="/quote" onClick={handleQuoteClick} className="text-secondary-700 hover:text-primary-600 font-medium transition-colors py-2">
               Yêu cầu báo giá
             </Link>
-            <div className="flex items-center gap-3 bg-primary-600 text-white px-4 py-3 rounded-lg mt-2">
+            <a href={toTelHref(companyInfo?.phone)} onClick={closeMenu} className="flex items-center gap-3 bg-primary-600 text-white px-4 py-3 rounded-lg mt-2">
               <Phone className="w-5 h-5" />
               <div>
                 <div className="text-xs opacity-90">Hotline</div>
                 <div className="font-bold">{companyInfo?.phone || '1900 xxxx'}</div>
               </div>
-            </div>
+            </a>
             <HeaderSearchBox className="mt-2" inputClassName="w-full py-3" onSelect={() => setMobileMenuOpen(false)} />
           </nav>
         </div>

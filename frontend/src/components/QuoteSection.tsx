@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import quoteApi from '../api/quoteApi';
 import { useSettings } from '../hooks/useSettings';
+import { trackEvent } from '../utils/analytics';
 
 export function QuoteSection() {
   const [formData, setFormData] = useState({
@@ -24,6 +25,7 @@ export function QuoteSection() {
   const mutation = useMutation({
     mutationFn: (formDataToSend: FormData) => quoteApi.submitQuoteRequest(formDataToSend),
     onSuccess: () => {
+      trackEvent('generate_lead', { form_location: 'home_quote_section' });
       setSuccess(true);
       setFormData({
         customerName: '',
