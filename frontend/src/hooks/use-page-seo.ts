@@ -95,10 +95,12 @@ export const usePageSeo = ({
     if (!enabled) return;
 
     const siteName = companyInfo?.companyName || '';
-    const pageTitle = title ? [title, siteName].filter(Boolean).join(' | ') : companyInfo?.siteTitle || siteName;
+    const pageTitle = title
+      ? [title, siteName].filter(Boolean).join(' | ')
+      : companyInfo?.siteTitle || [siteName, companyInfo?.bannerText].filter(Boolean).join(' | ');
     if (pageTitle) document.title = pageTitle;
 
-    const pageDescription = toMetaDescription(description || companyInfo?.siteDescription || siteName);
+    const pageDescription = toMetaDescription(description || companyInfo?.siteDescription || companyInfo?.bannerSubtext || siteName);
     if (pageDescription) setMetaName('description', pageDescription);
 
     setMetaName('robots', noindex ? 'noindex, follow' : 'index, follow');

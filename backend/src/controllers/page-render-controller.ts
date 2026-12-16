@@ -17,6 +17,8 @@ interface SiteInfo {
   companyName: string;
   siteTitle: string;
   siteDescription: string;
+  bannerText: string;
+  bannerSubtext: string;
   logoUrl: string;
   faviconUrl: string;
   bannerImageUrl: string;
@@ -132,6 +134,8 @@ const loadSiteInfo = async (): Promise<SiteInfo> => {
     companyName: info?.companyName || '',
     siteTitle: info?.siteTitle || '',
     siteDescription: info?.siteDescription || '',
+    bannerText: info?.bannerText || '',
+    bannerSubtext: info?.bannerSubtext || '',
     logoUrl: info?.logoUrl || '',
     faviconUrl: info?.faviconUrl || '',
     bannerImageUrl: info?.bannerImageUrl || '',
@@ -324,8 +328,10 @@ const resolveHead = async (context: RenderContext): Promise<PageHead> => {
 const buildHeadTags = (head: PageHead, context: RenderContext): string => {
   const { origin, page, site } = context;
   const siteName = site.companyName;
-  const title = head.title ? [head.title, siteName].filter(Boolean).join(' | ') : site.siteTitle || siteName;
-  const description = toMetaDescription(head.description || site.siteDescription || siteName);
+  const title = head.title
+    ? [head.title, siteName].filter(Boolean).join(' | ')
+    : site.siteTitle || [siteName, site.bannerText].filter(Boolean).join(' | ');
+  const description = toMetaDescription(head.description || site.siteDescription || site.bannerSubtext || siteName);
   const canonical = !head.noindex && head.canonicalPath
     ? `${origin}${head.canonicalPath}${page > 1 && head.canonicalPath.startsWith('/products') ? `?page=${page}` : ''}`
     : null;
